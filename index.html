@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B1829">
+  <title>עזר לרמ"ש</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ SIDEBAR (desktop) ══ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-tag">מערכת</span>
+      <div class="brand-name">עזר <em>לרמ"ש</em></div>
+      <div class="brand-sub">ניהול משמרות ואבטחה</div>
+    </div>
+    <nav>
+      <p class="nav-label">משמרות</p>
+      <button class="nav-btn active" data-page="shabzak">📋 שבצ"ק <span class="badge">פעיל</span></button>
+      <button class="nav-btn" data-page="incidents">🚨 אירועים</button>
+      <button class="nav-btn" data-page="guards">👥 כוח אדם</button>
+      <p class="nav-label">כלים</p>
+      <button class="nav-btn" data-page="reports">📊 דוחות</button>
+      <button class="nav-btn" data-page="procedures">📖 נהלים</button>
+    </nav>
+    <div class="sidebar-footer">גרסה 1.0</div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-title" id="page-title">📋 שבצ"ק</div>
+      <div class="topbar-fields">
+        <label>תאריך <input type="text" id="f-date" placeholder="DD/MM/YYYY" inputmode="numeric"></label>
+        <label>רמ"ש <input type="text" id="f-mgr" placeholder="שם המנהל"></label>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ══ SHABZAK ══ -->
+      <section id="page-shabzak" class="page active">
+
+        <div class="shift-type-row">
+          <button class="shift-btn morning" data-type="morning">🌅 בוקר</button>
+          <button class="shift-btn noon"    data-type="noon">☀️ צהריים</button>
+          <button class="shift-btn night active" data-type="night">🌙 לילה</button>
+        </div>
+
+        <div class="settings-bar">
+          <label>שם המשמרת<input type="text" id="cfg-name" value="משמרת לילה"></label>
+          <label>התחלה<input type="time" id="cfg-start" value="21:30"></label>
+          <label>סיום<input type="time"  id="cfg-end"   value="06:10"></label>
+          <label>סוג סיור ב"מ
+            <select id="cfg-patrol-type">
+              <option>רגלי</option><option>רכוב</option><option>מעורב</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>🏢 עמדות המשמרת</span>
+            <button class="btn-outline" id="add-pos-btn">+ הוסף עמדה</button>
+          </div>
+          <div class="positions-grid" id="positions-grid"></div>
+        </div>
+
+        <div id="periods-wrap"></div>
+
+        <!-- split / add controls -->
+        <div class="split-bar">
+          <span class="split-label">חלק את המשמרת ל:</span>
+          <div class="split-btns">
+            <button class="split-btn" data-n="2">2 חלקים</button>
+            <button class="split-btn" data-n="3" id="split3">3 שלישים</button>
+            <button class="split-btn" data-n="4">4 רבעים</button>
+            <button class="split-btn" data-n="5">5 חמישיות</button>
+            <button class="split-btn" data-n="6">6 חלקים</button>
+          </div>
+          <button class="btn-dashed" id="add-period-btn" style="margin-top:8px">+ הוסף תקופה ידנית</button>
+        </div>
+
+      </section>
+
+      <!-- ══ PLACEHOLDERS ══ -->
+      <section id="page-incidents" class="page"><div class="empty">🚨<h3>אירועים</h3><p>בפיתוח</p></div></section>
+      <section id="page-guards"    class="page"><div class="empty">👥<h3>כוח אדם</h3><p>בפיתוח</p></div></section>
+      <section id="page-reports"   class="page"><div class="empty">📊<h3>דוחות</h3><p>בפיתוח</p></div></section>
+      <section id="page-procedures" class="page"><div class="empty">📖<h3>נהלים</h3><p>בפיתוח</p></div></section>
+
+    </main>
+
+    <div class="export-bar" id="export-bar">
+      <button class="btn-green" id="btn-excel">📊 אקסל</button>
+      <button class="btn-red"   id="btn-pdf">🖨️ PDF</button>
+      <button class="btn-ghost" id="btn-reset">🔄 איפוס</button>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ BOTTOM NAV (mobile) ══ -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-page="shabzak"><span class="bnav-icon">📋</span>שבצ"ק</button>
+  <button class="bnav-btn" data-page="incidents"><span class="bnav-icon">🚨</span>אירועים</button>
+  <button class="bnav-btn" data-page="guards"><span class="bnav-icon">👥</span>כוח אדם</button>
+  <button class="bnav-btn" data-page="reports"><span class="bnav-icon">📊</span>דוחות</button>
+  <button class="bnav-btn" data-page="procedures"><span class="bnav-icon">📖</span>נהלים</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
