@@ -14,45 +14,73 @@ const m2t=m=>{const v=((m%1440)+1440)%1440;return`${String(Math.floor(v/60)).pad
 const tdiff=(a,b)=>{let d=t2m(b)-t2m(a);if(d<=0)d+=1440;return d};
 const fmtDur=m=>m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}שע`:`${m}'`;
 
-/* ══ DEFAULT PATROL TEMPLATES ══ */
-// Template A: example from user (variable gaps, night shift)
-const mkTemplateA = () => ({
-  id:'a', name:'תבנית א – ערב/לילה (משתנה)',
-  desc:'14 סיורים · מרווחים משתנים 20–40 דק\'',
-  patrols:[
-    {time:'23:30',type:'רגלי'},{time:'00:05',type:'רכוב'},{time:'00:25',type:'רגלי'},
-    {time:'01:00',type:'רכוב'},{time:'01:23',type:'רגלי'},{time:'02:00',type:'רכוב'},
-    {time:'02:40',type:'רגלי'},{time:'03:05',type:'רכוב'},{time:'03:35',type:'רגלי'},
-    {time:'04:00',type:'רכוב'},{time:'04:20',type:'רגלי'},{time:'04:55',type:'רכוב'},
-    {time:'05:30',type:'רגלי'},{time:'06:00',type:'רגלי'},
-  ]
-});
-// Template B: every 25 min from 21:30
-const mkTemplateB = () => {
-  const patrols=[];let cur=t2m('21:30'),end=t2m('06:10')+1440;
-  while(cur<=end){patrols.push({time:m2t(cur),type:patrols.length%2===0?'רגלי':'רכוב'});cur+=25;}
-  return {id:'b',name:'תבנית ב – כל 25 דקות',desc:`${patrols.length} סיורים · מרווח קבוע 25 דק'`,patrols};
-};
-// Template C: every 35 min from 21:30
-const mkTemplateC = () => {
-  const patrols=[];let cur=t2m('21:30'),end=t2m('06:10')+1440;
-  while(cur<=end){patrols.push({time:m2t(cur),type:patrols.length%2===0?'רגלי':'רכוב'});cur+=35;}
-  return {id:'c',name:'תבנית ג – כל 35 דקות',desc:`${patrols.length} סיורים · מרווח קבוע 35 דק'`,patrols};
+/* ══ PATROL TEMPLATES — 3 per shift ══ */
+function genFixed(start,end,gap){
+  const patrols=[];let cur=t2m(start),en=t2m(end);
+  if(en<=cur)en+=1440;
+  while(cur<=en){patrols.push({time:m2t(cur),type:patrols.length%2===0?'רגלי':'רכוב'});cur+=gap;}
+  return patrols;
+}
+
+const SHIFT_TEMPLATES = {
+  morning:[
+    { id:'m1',shift:'morning',name:'בוקר א – כל 30 דקות',desc:"16 סיורים · מרווח קבוע 30 דק'",
+      patrols:genFixed('07:00','15:00',30) },
+    { id:'m2',shift:'morning',name:'בוקר ב – משתנה (ביקורת+רגיל)',desc:"13 סיורים · מרווחים 25–45 דק'",
+      patrols:[
+        {time:'07:00',type:'רגלי'},{time:'07:30',type:'רכוב'},{time:'08:00',type:'רגלי'},
+        {time:'08:45',type:'רכוב'},{time:'09:15',type:'רגלי'},{time:'09:40',type:'קבוע'},
+        {time:'10:20',type:'רגלי'},{time:'11:00',type:'רכוב'},{time:'11:35',type:'רגלי'},
+        {time:'12:10',type:'רכוב'},{time:'12:50',type:'רגלי'},{time:'13:30',type:'רכוב'},
+        {time:'14:15',type:'רגלי'},
+      ]},
+    { id:'m3',shift:'morning',name:'בוקר ג – כל 45 דקות (רגוע)',desc:"11 סיורים · מרווח קבוע 45 דק'",
+      patrols:genFixed('07:00','15:00',45) },
+  ],
+  noon:[
+    { id:'n1',shift:'noon',name:'צהריים א – כל 30 דקות',desc:"16 סיורים · מרווח קבוע 30 דק'",
+      patrols:genFixed('15:00','23:00',30) },
+    { id:'n2',shift:'noon',name:'צהריים ב – משתנה (שעות עומס)',desc:"14 סיורים · צפוף 17:00–20:00",
+      patrols:[
+        {time:'15:00',type:'רגלי'},{time:'15:40',type:'רכוב'},{time:'16:20',type:'רגלי'},
+        {time:'17:00',type:'רכוב'},{time:'17:25',type:'רגלי'},{time:'17:50',type:'רכוב'},
+        {time:'18:20',type:'רגלי'},{time:'18:50',type:'רכוב'},{time:'19:20',type:'רגלי'},
+        {time:'19:55',type:'רכוב'},{time:'20:30',type:'רגלי'},{time:'21:10',type:'רכוב'},
+        {time:'21:50',type:'רגלי'},{time:'22:30',type:'רכוב'},
+      ]},
+    { id:'n3',shift:'noon',name:'צהריים ג – כל 35 דקות',desc:"14 סיורים · מרווח קבוע 35 דק'",
+      patrols:genFixed('15:00','23:00',35) },
+  ],
+  night:[
+    { id:'l1',shift:'night',name:'לילה א – משתנה (מהדוגמה)',desc:"14 סיורים · מרווחים 20–40 דק'",
+      patrols:[
+        {time:'23:30',type:'רגלי'},{time:'00:05',type:'רכוב'},{time:'00:25',type:'רגלי'},
+        {time:'01:00',type:'רכוב'},{time:'01:23',type:'רגלי'},{time:'02:00',type:'רכוב'},
+        {time:'02:40',type:'רגלי'},{time:'03:05',type:'רכוב'},{time:'03:35',type:'רגלי'},
+        {time:'04:00',type:'רכוב'},{time:'04:20',type:'רגלי'},{time:'04:55',type:'רכוב'},
+        {time:'05:30',type:'רגלי'},{time:'06:00',type:'רגלי'},
+      ]},
+    { id:'l2',shift:'night',name:'לילה ב – כל 25 דקות (מוגבר)',desc:"21 סיורים · מרווח קבוע 25 דק'",
+      patrols:genFixed('21:30','06:10',25) },
+    { id:'l3',shift:'night',name:'לילה ג – כל 35 דקות (רגיל)',desc:"15 סיורים · מרווח קבוע 35 דק'",
+      patrols:genFixed('21:30','06:10',35) },
+  ],
 };
 
 /* ══ STATE ══ */
 let S = {
   positions:[{id:1,lbl:'עמדה 10'},{id:2,lbl:'עמדה 20'}],
   periods:[], pid:20, posId:3,
-  templates:[mkTemplateA(),mkTemplateB(),mkTemplateC()],
-  selectedTemplate:'a',
+  shiftType:'night',
+  get templates(){ return SHIFT_TEMPLATES[this.shiftType]; },
+  selectedTemplate:'l1',
 };
 const uid    = ()=>++S.pid;
 const mkPat  = (time='',type='רגלי')=>({id:uid(),time,gap:'',type,note:''});
 const mkPer  = (n,s,e,ci)=>({id:uid(),name:n,start:s,end:e,color:COLORS[ci%COLORS.length],open:false,assigns:{},brk:'',patrols:[mkPat(),mkPat(),mkPat()]});
 const getP   = id=>S.periods.find(p=>p.id===id);
 const getPat = (pid,tid)=>getP(pid)?.patrols.find(t=>t.id===tid);
-const getTmpl= id=>S.templates.find(t=>t.id===id);
+const getTmpl= id=>Object.values(SHIFT_TEMPLATES).flat().find(t=>t.id===id);
 
 /* ══ LOAD SHIFT ══ */
 function loadShift(type){
@@ -60,8 +88,12 @@ function loadShift(type){
   document.getElementById('cfg-name').value=c.name;
   document.getElementById('cfg-start').value=c.start;
   document.getElementById('cfg-end').value=c.end;
+  S.shiftType=type;
   S.periods=c.periods.map((p,i)=>mkPer(p.n,p.s,p.e,i));
+  // pick first template of this shift type as default
+  S.selectedTemplate=S.templates[0].id;
   updateSplitHint(3);
+  renderTemplateCards();
 }
 
 /* ══ APPLY TEMPLATE TO ALL PERIODS ══ */
@@ -96,7 +128,10 @@ function applyTemplate(tmplId){
 
 /* ══ TEMPLATE CARDS ══ */
 function renderTemplateCards(){
-  document.getElementById('template-cards').innerHTML=S.templates.map(t=>`
+  const shiftLabel={morning:'🌅 בוקר',noon:'☀️ צהריים',night:'🌙 לילה'}[S.shiftType]||'';
+  document.getElementById('template-cards').innerHTML=
+    `<div style="font-size:.7rem;color:var(--t3);margin-bottom:6px;font-weight:700">תבניות עבור ${shiftLabel}</div>`+
+    S.templates.map(t=>`
     <div class="tmpl-card${S.selectedTemplate===t.id?' selected':''}" id="tmpl-card-${t.id}">
       <div class="tmpl-head" onclick="selectTemplate('${t.id}')">
         <div class="tmpl-radio"></div>
@@ -244,10 +279,11 @@ function renderPeriods(){
   document.getElementById('periods-wrap').innerHTML=S.periods.map(p=>periodHTML(p)).join('');
 }
 function guardChipsHTML(p){
-  return S.positions.map(pos=>{
+  const chips=S.positions.map(pos=>{
     const v=p.assigns[pos.id]||'';
     return `<span class="guard-chip${v?'':' empty'}">${v||pos.lbl}</span>`;
   }).join('');
+  return `<div class="guard-chips">${chips}</div>`;
 }
 function patrolRowsHTML(p){
   return p.patrols.map((pt,i)=>`
@@ -265,7 +301,7 @@ function mobilePatrolRowsHTML(p){
     <div class="patrol-row-mobile">
       <div class="patrol-n">${i+1}</div>
       <input type="time" value="${pt.time}" onchange="getPat(${p.id},${pt.id}).time=this.value;refreshGap(${p.id},${pt.id})">
-      <span class="mpr-gap" id="gap-m-${p.id}-${pt.id}" style="flex:0 0 auto;min-width:28px">${pt.gap?pt.gap+"'":'—'}</span>
+      <span class="prm-gap" id="gap-m-${p.id}-${pt.id}">${pt.gap?pt.gap+"'":'·'}</span>
       <select onchange="getPat(${p.id},${pt.id}).type=this.value">${PTYPES.map(t=>`<option${t===pt.type?' selected':''}>${t}</option>`).join('')}</select>
       <button class="btn-icon-sm" onclick="delPat(${p.id},${pt.id})">✕</button>
     </div>`).join('');
@@ -300,9 +336,9 @@ function periodHTML(p){
         <div class="period-name">${p.name}</div>
         <div class="period-time">${p.start||'--:--'} – ${p.end||'--:--'}</div>
       </div>
-      <div class="period-chips">
+      <div class="period-summary">
         ${guardChipsHTML(p)}
-        <span class="patrol-count-badge">⚡ ${p.patrols.length}</span>
+        <span class="patrol-badge">⚡ ${p.patrols.length}</span>
       </div>
       <div class="chevron-icon ${p.open?'open':''}">›</div>
     </div>
@@ -343,7 +379,7 @@ function renderPeriodHead(pid){
   const card=document.getElementById(`pcard-${pid}`);if(!card)return;
   card.querySelector('.period-name').textContent=p.name;
   card.querySelector('.period-time').textContent=`${p.start||'--:--'} – ${p.end||'--:--'}`;
-  card.querySelector('.period-chips').innerHTML=guardChipsHTML(p)+`<span class="patrol-count-badge">⚡ ${p.patrols.length}</span>`;
+  card.querySelector('.period-summary').innerHTML=guardChipsHTML(p)+`<span class="patrol-badge">⚡ ${p.patrols.length}</span>`;
 }
 
 /* ══ ACTIONS ══ */
@@ -463,7 +499,7 @@ function init(){
     if(!confirm('לאפס הכל?'))return;
     document.getElementById('f-date').value='';
     document.getElementById('f-mgr').value='';
-    loadShift('night');renderPeriods();toast('🔄 אופס');
+    S.shiftType='night';loadShift('night');renderPeriods();document.querySelectorAll('.split-btn').forEach(x=>x.classList.remove('active'));document.querySelector('.split-btn[data-n="3"]').classList.add('active');toast('🔄 אופס');
   });
 }
 
