@@ -450,6 +450,194 @@ function toast(msg,dur=2400){
   setTimeout(()=>t.classList.remove('show'),dur);
 }
 
+/* ══ PDF EXPORT ══ */
+function exportPDF(){
+  const date = document.getElementById('f-date').value || '—';
+  const mgr  = document.getElementById('f-mgr').value  || '—';
+  const shiftName = document.getElementById('cfg-name').value || 'משמרת';
+
+  // ── collect all events per guard ──
+  // guard key = position label → worker name (from assigns)
+  // events: { time, label, type:'patrol'|'handoff'|'break', period, patrolType, note }
+
+  const guardEvents = {}; // guardName → []
+  const ensureGuard = name => { if(!guardEvents[name]) guardEvents[name]=[]; };
+
+  S.periods.forEach((p, pi) => {
+    const nextP = S.periods[pi+1];
+
+    // worker names for this period
+    const workers = S.positions.map(pos => ({
+      pos: pos.lbl,
+      name: (p.assigns[pos.id]||'').trim() || pos.lbl
+    }));
+
+    // ── HANDOFF event: start of period ──
+    if(p.start){
+      workers.forEach(w => {
+        ensureGuard(w.name);
+        guardEvents[w.name].push({
+          time: p.start,
+          label: `כניסה לתפקיד — ${p.name}`,
+          type: 'handoff',
+          period: p.name,
+          sort: t2m(p.start) + (p.start < '06:00' && pi > 0 ? 1440 : 0)
+        });
+      });
+    }
+
+    // ── BREAK event ──
+    if(p.brk){
+      workers.forEach(w => {
+        ensureGuard(w.name);
+        guardEvents[w.name].push({
+          time: p.brk,
+          label: `הפסקה`,
+          type: 'break',
+          period: p.name,
+          sort: t2m(p.brk) + (p.brk < p.start && p.brk < '12:00' ? 1440 : 0)
+        });
+      });
+    }
+
+    // ── PATROL events ──
+    p.patrols.forEach((pt, ti) => {
+      if(!pt.time) return;
+      const typeIcon = pt.type === 'רכוב' ? '🚗 ' : pt.type === 'קבוע' ? '📍 ' : '🚶 ';
+      const gapStr   = pt.gap ? ` · ${pt.gap}′` : '';
+      workers.forEach(w => {
+        ensureGuard(w.name);
+        guardEvents[w.name].push({
+          time: pt.time,
+          label: `סיור ${ti+1} — ${pt.type}${gapStr}${pt.note ? ' · '+pt.note : ''}`,
+          type: 'patrol',
+          patrolType: pt.type,
+          period: p.name,
+          sort: t2m(pt.time) + (pt.time < p.start && pt.time < '12:00' ? 1440 : 0)
+        });
+      });
+    });
+
+    // ── HANDOFF OUT: end of period (= start of next) ──
+    if(p.end && nextP){
+      workers.forEach(w => {
+        ensureGuard(w.name);
+        guardEvents[w.name].push({
+          time: p.end,
+          label: `יציאה מתפקיד — ${p.name}`,
+          type: 'handoff',
+          period: p.name,
+          sort: t2m(p.end) + (p.end < p.start && p.end < '12:00' ? 1440 : 0)
+        });
+      });
+    }
+  });
+
+  // ── sort each guard's events by sort key ──
+  Object.values(guardEvents).forEach(ev => ev.sort((a,b)=>a.sort-b.sort));
+
+  // ── build HTML ──
+  const guardNames = Object.keys(guardEvents);
+
+  // page 1: summary — all guards timeline
+  let summaryRows = '';
+  // collect all unique times
+  const allTimes = [...new Set(
+    Object.values(guardEvents).flat().map(e=>e.time)
+  )].sort((a,b)=> {
+    let am=t2m(a), bm=t2m(b);
+    if(am<360) am+=1440; if(bm<360) bm+=1440;
+    return am-bm;
+  });
+
+  allTimes.forEach(time => {
+    guardNames.forEach(gn => {
+      const evs = guardEvents[gn].filter(e=>e.time===time);
+      evs.forEach(ev => {
+        const cls = ev.type==='handoff' ? 'pdf-type-handoff' : ev.type==='break' ? 'pdf-type-break' : 'pdf-type-patrol';
+        summaryRows += `<tr>
+          <td style="font-family:monospace;font-weight:600">${ev.time}</td>
+          <td>${gn}</td>
+          <td class="${cls}">${ev.label}</td>
+          <td style="color:#8591A6;font-size:8pt">${ev.period}</td>
+        </tr>`;
+      });
+    });
+  });
+
+  // individual guard pages
+  let guardPages = '';
+  guardNames.forEach(gn => {
+    const evs = guardEvents[gn];
+    if(!evs.length) return;
+    const rows = evs.map((ev,i) => {
+      const cls = ev.type==='handoff' ? 'pdf-type-handoff' : ev.type==='break' ? 'pdf-type-break' : 'pdf-type-patrol';
+      return `<tr>
+        <td style="font-family:monospace;font-weight:600;text-align:center">${ev.time}</td>
+        <td class="${cls}">${ev.label}</td>
+        <td style="color:#8591A6;font-size:8pt">${ev.period}</td>
+      </tr>`;
+    }).join('');
+
+    guardPages += `
+    <div class="pdf-page">
+      <div class="pdf-header">
+        <div>
+          <div class="pdf-title">גיליון שירות — ${gn}</div>
+          <div style="font-size:9pt;color:#4A5368;margin-top:3px">${shiftName}</div>
+        </div>
+        <div class="pdf-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
+      </div>
+      <div class="pdf-guard-name">${gn}</div>
+      <table class="pdf-guard-table">
+        <thead><tr>
+          <th style="width:70px">שעה</th>
+          <th>פעולה</th>
+          <th style="width:90px">תקופה</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="pdf-badge-foot">הופק על-ידי עזר לרמ"ש · ${shiftName} · ${date}</div>
+    </div>`;
+  });
+
+  const html = `
+  <div class="pdf-page">
+    <div class="pdf-header">
+      <div class="pdf-title">סיכום משמרת — ${shiftName}</div>
+      <div class="pdf-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
+    </div>
+    <table class="pdf-summary-table">
+      <thead><tr>
+        <th style="width:65px">שעה</th>
+        <th style="width:110px">שם מאבטח</th>
+        <th>פעולה</th>
+        <th style="width:90px">תקופה</th>
+      </tr></thead>
+      <tbody>${summaryRows}</tbody>
+    </table>
+    <div class="pdf-badge-foot">עמוד סיכום · ${shiftName} · ${date} · רמ"ש: ${mgr}</div>
+  </div>
+  ${guardPages}`;
+
+  const container = document.getElementById('pdf-print-view');
+  container.innerHTML = html;
+  container.style.display = 'block';
+
+  // hide app during print
+  document.querySelector('.app').style.display='none';
+  document.querySelector('.bnav') && (document.querySelector('.bnav').style.display='none');
+
+  window.print();
+
+  // restore
+  container.style.display='none';
+  container.innerHTML='';
+  document.querySelector('.app').style.display='flex';
+  document.querySelector('.bnav') && (document.querySelector('.bnav').style.display='flex');
+  toast('🖨️ PDF נשלח להדפסה');
+}
+
 /* ══ INIT ══ */
 function init(){
   loadShift('night');
@@ -494,7 +682,7 @@ function init(){
   document.getElementById('modal-save-btn').addEventListener('click',saveTemplateEdit);
 
   document.getElementById('btn-excel').addEventListener('click',exportExcel);
-  document.getElementById('btn-pdf').addEventListener('click',()=>window.print());
+  document.getElementById('btn-pdf').addEventListener('click',()=>exportPDF());
   document.getElementById('btn-reset').addEventListener('click',()=>{
     if(!confirm('לאפס הכל?'))return;
     document.getElementById('f-date').value='';
