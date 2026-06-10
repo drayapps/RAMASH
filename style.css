@@ -984,9 +984,134 @@ input::placeholder { color: var(--ghost); }
 }
 
 @media print {
-  .sidebar, .bnav, .action-bar, .topbar { display: none !important; }
-  body { background: #fff; color: #000; }
-  .section-block, .period-card { border: 1px solid #ccc; background: #fff; }
-  .tmpl-card, .tmpl-timeline { display: none; }
-  .content { padding: 0; max-width: none; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  .sidebar, .bnav, .action-bar, .topbar,
+  .app, .main, body, html {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    width: auto !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-family: 'IBM Plex Sans', Arial, sans-serif !important;
+    font-size: 10pt !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .app, .main, .content, .page { display: block !important; }
+  .sidebar, .bnav, .action-bar, .topbar,
+  .section-block, #periods-wrap, .btn-add-period,
+  .tmpl-card, .patrol-mobile-list { display: none !important; }
+
+  #pdf-print-view { display: block !important; }
+
+  .pdf-page {
+    page-break-after: always;
+    padding: 12mm 14mm;
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+  }
+  .pdf-page:last-child { page-break-after: avoid; }
+
+  .pdf-header {
+    border-bottom: 2px solid #1A1F2E;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .pdf-title {
+    font-size: 14pt;
+    font-weight: 700;
+    color: #1A1F2E;
+    letter-spacing: .01em;
+  }
+  .pdf-meta {
+    font-size: 9pt;
+    color: #4A5368;
+    text-align: left;
+    line-height: 1.5;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .pdf-guard-section {
+    margin-bottom: 18px;
+    break-inside: avoid;
+  }
+  .pdf-guard-name {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #1A1F2E;
+    background: #F7F8FA;
+    border-right: 4px solid #0096D6;
+    padding: 5px 10px 5px 6px;
+    margin-bottom: 0;
+  }
+  .pdf-guard-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    direction: rtl;
+  }
+  .pdf-guard-table th {
+    background: #1A1F2E !important;
+    color: #fff !important;
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 5px 8px;
+    text-align: right;
+    border: 1px solid #1A1F2E;
+  }
+  .pdf-guard-table td {
+    padding: 5px 8px;
+    border: 1px solid #D0D5DE;
+    vertical-align: middle;
+    font-size: 9pt;
+    color: #1A1F2E;
+  }
+  .pdf-guard-table tr:nth-child(even) td { background: #F7F8FA !important; }
+  .pdf-guard-table tr:hover td { background: none; }
+  .pdf-type-patrol { color: #006FA0; font-weight: 600; }
+  .pdf-type-handoff { color: #157A53; font-weight: 700; background: #E4F7EF !important; }
+  .pdf-type-break { color: #E07820; font-weight: 700; background: #FEF3E8 !important; }
+  .pdf-badge-foot {
+    margin-top: 6px;
+    font-size: 7.5pt;
+    color: #8591A6;
+    font-family: 'IBM Plex Mono', monospace;
+    text-align: left;
+  }
+  .pdf-summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 9pt;
+  }
+  .pdf-summary-table th {
+    background: #0096D6 !important;
+    color: #fff !important;
+    padding: 5px 9px;
+    text-align: right;
+    border: 1px solid #0096D6;
+    font-weight: 600;
+    font-size: 8.5pt;
+  }
+  .pdf-summary-table td {
+    padding: 5px 9px;
+    border: 1px solid #D0D5DE;
+    vertical-align: middle;
+  }
+  .pdf-summary-table tr:nth-child(even) td { background: #F7F8FA !important; }
+
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
 }
