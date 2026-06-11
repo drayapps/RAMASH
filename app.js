@@ -24,11 +24,32 @@ function genFixed(start, end, gap) {
   return list;
 }
 
+/* פונקציה לייצור סיורים במרווחים משתנים מחזוריים (25, 30, 40 דקות) */
+function genMixedPattern(start, end, intervals) {
+  const list = [];
+  let cur = t2m(start), en = t2m(end);
+  if (en <= cur) en += 1440;
+  
+  let count = 0;
+  while (cur <= en) {
+    list.push({
+      time: m2t(cur), 
+      type: list.length % 2 === 0 ? 'רגלי' : 'רכוב'
+    });
+    // לקיחת המרווח הבא במחזור מתוך המערך [25, 30, 40]
+    const currentGap = intervals[count % intervals.length];
+    cur += currentGap;
+    count++;
+  }
+  return list;
+}
+
 const TEMPLATES = [
   { id:'t1', name:'כל 25 דקות (מוגבר)',  fn:() => genFixed(S.shiftStart, S.shiftEnd, 25) },
   { id:'t2', name:'כל 30 דקות (סטנדרט)', fn:() => genFixed(S.shiftStart, S.shiftEnd, 30) },
   { id:'t3', name:'כל 35 דקות (רגיל)',    fn:() => genFixed(S.shiftStart, S.shiftEnd, 35) },
   { id:'t4', name:'כל 45 דקות (רגוע)',    fn:() => genFixed(S.shiftStart, S.shiftEnd, 45) },
+  { id:'t6', name:'משתנה – מעורב (25, 30, 40 דק\')', fn:() => genMixedPattern(S.shiftStart, S.shiftEnd, [25, 30, 40]) },
   { id:'t5', name:'משתנה – לילה',
     fn:() => [
       {time:'23:30',type:'רגלי'},{time:'00:05',type:'רכוב'},{time:'00:25',type:'רגלי'},
@@ -115,19 +136,18 @@ function delPos(id) {
   renderPositions(); renderTable();
 }
 
-/* ══ SPLIT HINT ══ */
+/* ── SPLIT HINT ── */
 function renderSplitHint(n) {
   let sm=t2m(S.shiftStart),em=t2m(S.shiftEnd);
   if(em<=sm)em+=1440;
   document.getElementById('split-hint').textContent=`${n} חלקים · ${fmtDur(Math.floor((em-sm)/n))} כל אחד`;
 }
 
-/* ══ RENDER MAIN TABLE ══ */
+/* ── RENDER MAIN TABLE ── */
 function renderTable() {
   const pc = S.positions.length;
   const cols = `90px 148px ${S.positions.map(()=>'1fr').join(' ')} 1fr 44px`;
 
-  /* grid header */
   document.getElementById('table-head').innerHTML =
     `<div class="tg-header" style="grid-template-columns:${cols}">
       <div class="th">שעה</div>
@@ -144,7 +164,6 @@ function renderTable() {
     let em = em_raw <= t2m(part.start) ? em_raw+1440 : em_raw;
     if(em < t2m(S.shiftStart)-120) em+=1440;
 
-    /* ── 1. section divider ── */
     html += `<div class="tg-section">
       <div class="section-left">
         <input class="part-time-inp" type="time" value="${part.start}"
@@ -156,7 +175,6 @@ function renderTable() {
       <div class="section-name">${part.name}</div>
     </div>`;
 
-    /* ── 2. handoff row ── */
     const guardCells = S.positions.map(pos=>
       `<div class="td"><input type="text" class="guard-input"
         value="${part.assigns[pos.id]||''}" placeholder="שם המאבטח..."
@@ -169,7 +187,6 @@ function renderTable() {
       <div class="td"></div><div class="td"></div>
     </div>`;
 
-    /* ── 3. break row ── */
     const emptyCells = S.positions.map(()=>'<div class="td"></div>').join('');
     html += `<div class="tg-row row-break" style="grid-template-columns:${cols}">
       <div class="td">
@@ -180,7 +197,6 @@ function renderTable() {
       ${emptyCells}<div class="td"></div><div class="td"></div>
     </div>`;
 
-    /* ── 4. patrol rows ── */
     const mine = S.patrols.filter(pt => {
       if(!pt.time) return pi===0;
       const k = normKey(pt.time);
@@ -211,7 +227,6 @@ function renderTable() {
       </div>`;
     });
 
-    /* ── 5. add patrol ── */
     html += `<div class="tg-row row-add-action">
       <div class="td" style="grid-column:1/-1">
         <button class="btn-add-patrol" onclick="addPatrol(${pi})">＋ הוספת סיור ל${part.name}</button>
@@ -233,7 +248,7 @@ function addPatrol(pi) {
 }
 function delPatrol(idx) { S.patrols.splice(idx,1); renderTable(); }
 
-/* ══ PDF EXPORT ══ */
+/* ══ PDF EXPORT (לוח מרוכז + טבלאות משימה אישיות למאבטחים) ══ */
 function exportPDF() {
   const date = document.getElementById('f-date').value||'—';
   const mgr  = document.getElementById('f-mgr').value||'—';
@@ -303,7 +318,7 @@ function exportPDF() {
   S.parts.forEach(part => {
     S.positions.forEach(pos => {
       const n = part.assigns[pos.id];
-      if(n && !seen.has(n)) { seen.add(n); guardList.push({name:n,posLbl:pos.lbl}); }
+      if(n && !seen.has(n)) { seen.add(n); guardList.push({name:n}); }
     });
   });
 
@@ -312,23 +327,32 @@ function exportPDF() {
     let rows = '';
     let lastP = '';
     events.forEach(ev => {
-      const isGuard = Object.values(ev.guardMap).includes(g.name);
+      const currentPosId = Object.keys(ev.guardMap).find(k => ev.guardMap[k] === g.name);
+      if(!currentPosId) return;
 
-      if(!isGuard && ev.type==='patrol') {
-        const partGuards = Object.values(ev.guardMap);
-        if(!partGuards.includes(g.name)) return;
-      } else if(!isGuard) return;
+      const posLabel = S.positions.find(p => p.id == currentPosId)?.lbl || 'עמדה';
 
       if(ev.partName !== lastP) {
         lastP = ev.partName;
         rows += `<tr class="pr-section">
-          <td colspan="3">${ev.partName} &nbsp;·&nbsp; ${ev.partRange}</td>
+          <td colspan="4">${ev.partName} &nbsp;·&nbsp; ${ev.partRange} (נוכח ב: ${posLabel})</td>
         </tr>`;
       }
+
+      let personalLabel = ev.label;
+      if (ev.type === 'handoff') {
+        personalLabel = `תחילת חלק משמרת — כניסה לתפקיד ב${posLabel}`;
+      } else if (ev.type === 'break') {
+        personalLabel = `⏸️ יציאה להפסקה יזומה`;
+      } else if (ev.type === 'patrol') {
+        personalLabel = `🛡️ יציאה לסיור מתוך ${posLabel} (${ev.label})`;
+      }
+
       rows += `<tr class="${rowCls(ev.type)}">
         <td class="pr-time">${ev.time}</td>
-        <td class="${typeCls(ev.type)}">${ev.label}</td>
-        <td class="pr-part">${ev.type==='handoff'?'כניסה לתפקיד':ev.type==='break'?'הפסקה':ev.partName}</td>
+        <td class="${typeCls(ev.type)}">${personalLabel}</td>
+        <td><strong>${posLabel}</strong></td>
+        <td class="pr-part">${ev.partName}</td>
       </tr>`;
     });
     if(!rows) return;
@@ -336,24 +360,25 @@ function exportPDF() {
     guardPages += `<div class="print-page">
       <div class="print-header">
         <div>
-          <div class="print-title">${g.name}</div>
+          <div class="print-title">לוח משימות אישי: ${g.name}</div>
           <div class="print-sub">${sn}</div>
         </div>
         <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
       </div>
       <table class="print-table">
         <thead><tr>
-          <th style="width:60px">שעה</th>
-          <th>משימה</th>
-          <th style="width:100px">תקופה</th>
+          <th style="width:70px">שעה</th>
+          <th>משימה / פעילות מתוכננת</th>
+          <th style="width:130px">מיקום פעיל</th>
+          <th style="width:100px">חלק</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <div class="print-footer">${g.name} · ${sn} · ${date} · רמ"ש: ${mgr}</div>
+      <div class="print-footer">מאבטח: ${g.name} · ${sn} · ${date} · עזר לרמ"ש Dray_Apps</div>
     </div>`;
   });
 
-  const posCols = `<th style="width:60px">שעה</th><th style="width:100px">סוג</th>${posThs}<th style="width:80px">חלק</th>`;
+  const posCols = `<th style="width:70px">שעה</th><th style="width:150px">סוג</th>${posThs}<th style="width:100px">חלק</th>`;
   const area = document.getElementById('print-area');
   area.innerHTML = `
   <div class="print-page">
@@ -375,12 +400,15 @@ function exportPDF() {
   area.style.display = 'block';
   document.querySelector('.topbar').style.display='none';
   document.querySelector('.main').style.display='none';
-  window.print();
-  area.style.display='none';
-  area.innerHTML='';
-  document.querySelector('.topbar').style.display='flex';
-  document.querySelector('.main').style.display='flex';
-  toast('🖨️ PDF נשלח להדפסה');
+  
+  setTimeout(() => {
+    window.print();
+    area.style.display='none';
+    area.innerHTML='';
+    document.querySelector('.topbar').style.display='flex';
+    document.querySelector('.main').style.display='flex';
+    toast('🖨️ PDF נשלח להדפסה');
+  }, 80);
 }
 
 /* ══ EXCEL ══ */
@@ -442,7 +470,7 @@ function init() {
   }));
 
   document.getElementById('add-pos-btn').addEventListener('click',()=>{
-    S.positions.push({id:uid(),lbl:`עמדה ${S.positions.length+1 * 10}`});
+    S.positions.push({id:uid(),lbl:`עמדה ${(S.positions.length+1)*10}`});
     renderPositions(); renderTable();
   });
 
