@@ -9,7 +9,7 @@
   --muted:    #7A8899;
   --ghost:    #B0BBC8;
   --line:     #DDE2EA;
-  --line2:    #EEF1F5;
+  --line2:     #EEF1F5;
   --canvas:   #F4F6FA;
   --white:    #FFFFFF;
   --blue:     #1A73C8;
@@ -77,7 +77,6 @@ body { font-family: var(--font); background: var(--canvas); color: var(--ink); d
 
 /* ── SETUP GRID ── */
 .setup-grid { display: grid; grid-template-columns: auto auto 1fr; gap: 18px 28px; align-items: start; }
-@media (max-width: 700px) { .setup-grid { grid-template-columns: 1fr; gap: 14px; } }
 .field-group { display: flex; flex-direction: column; gap: 7px; }
 .field-label { font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-family: var(--mono); }
 
@@ -126,14 +125,9 @@ select {
 .btn-apply-tmpl { background: var(--navy); border: none; border-radius: var(--r); color: #fff; font: inherit; font-size: .8rem; font-weight: 600; padding: 9px 16px; cursor: pointer; transition: filter .14s; white-space: nowrap; }
 .btn-apply-tmpl:hover { filter: brightness(1.2); }
 
-/* ═══════════════════════════════════════
-   TABLE — CSS GRID (no <table> element)
-   ═══════════════════════════════════════ */
-
-/* The card no longer wraps the grid tightly — just a header area */
+/* ── TABLE — CSS GRID ── */
 #card-table { padding-bottom: 0; }
 
-/* sticky column-header bar */
 .tg-header {
   display: grid;
   position: sticky;
@@ -152,7 +146,6 @@ select {
 }
 .th:first-child { text-align: center; }
 
-/* section divider */
 .tg-section {
   display: flex;
   align-items: center;
@@ -166,7 +159,6 @@ select {
 .section-dash { color: rgba(255,255,255,.45); font-family: var(--mono); font-size: .85rem; }
 .section-name { font-size: .85rem; font-weight: 600; color: rgba(255,255,255,.9); flex: 1; text-align: left; }
 
-/* time inputs in section */
 .part-time-inp {
   background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.22);
   border-radius: 4px; color: #fff; font-family: var(--mono); font-size: .88rem;
@@ -177,7 +169,6 @@ select {
 .part-time-inp:focus { border-color: #5BC0F8; }
 .part-time-inp::-webkit-calendar-picker-indicator { display: none; }
 
-/* data rows */
 .tg-row {
   display: grid;
   border-bottom: 1px solid var(--line2);
@@ -194,7 +185,6 @@ select {
   overflow: hidden;
 }
 
-/* row accent — left border via first cell */
 .row-handoff .td { background: #EBF3FD; }
 .row-break    .td { background: #FEF3E0; }
 .row-patrol   .td { background: var(--white); }
@@ -203,18 +193,15 @@ select {
 .row-break    .td:first-child { border-right: 4px solid var(--amber); }
 .row-patrol   .td:first-child { border-right: 4px solid var(--line); }
 
-/* time cell */
 .cell-time {
   font-family: var(--mono); font-weight: 700; font-size: 1rem;
   color: var(--ink); justify-content: center;
 }
 
-/* type badge */
 .type-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 5px; white-space: nowrap; height: 28px; }
 .badge-handoff { background: var(--blue-lt); color: var(--blue); }
 .badge-break   { background: var(--amber-lt); color: var(--amber); }
 
-/* guard input */
 .guard-input {
   width: 100%; min-width: 110px; background: rgba(255,255,255,.75);
   border: 1.5px solid var(--line) !important; border-radius: 4px;
@@ -225,7 +212,6 @@ select {
 .guard-input:focus { border-color: var(--blue) !important; box-shadow: 0 0 0 2px rgba(26,115,200,.12); outline: none; }
 .guard-input::placeholder { color: var(--ghost); opacity: .7; }
 
-/* patrol time input */
 .patrol-time-input {
   background: var(--white) !important; border: 1.5px solid var(--line) !important;
   border-radius: 4px; font-family: var(--mono); font-size: 1rem !important;
@@ -236,7 +222,6 @@ select {
 .patrol-time-input:focus { border-color: var(--blue) !important; outline: none; box-shadow: 0 0 0 2px rgba(26,115,200,.12); }
 .patrol-time-input::-webkit-calendar-picker-indicator { display: none !important; opacity: 0 !important; width: 0 !important; }
 
-/* break time input */
 .break-time-input {
   background: var(--white) !important; border: 1.5px solid var(--amber) !important;
   border-radius: 4px; font-family: var(--mono); font-size: 1rem !important;
@@ -247,14 +232,12 @@ select {
 .break-time-input:focus { border-color: var(--amber) !important; outline: none; box-shadow: 0 0 0 2px rgba(184,114,10,.15) !important; }
 .break-time-input::-webkit-calendar-picker-indicator { display: none !important; opacity: 0 !important; width: 0 !important; }
 
-/* patrol select */
 .patrol-select-wrapper { display: inline-flex; align-items: center; gap: 6px; background: var(--canvas); border: 1.5px solid var(--line); border-radius: 4px; padding: 0 8px; height: 34px; transition: border-color .12s; }
 .patrol-select-wrapper:hover { border-color: var(--ghost); background: var(--white); }
 .patrol-icon { font-size: .88rem; }
 .patrol-type-select { background: transparent; border: none; font: inherit; font-size: .85rem; font-weight: 600; padding: 0 4px 0 16px; color: var(--ink3); width: 68px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%237A8899'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left center; text-align: right; appearance: none; -webkit-appearance: none; }
 .patrol-type-select:focus { outline: none; }
 
-/* add patrol */
 .row-add-action .td { background: var(--canvas); padding: 6px 14px; min-height: auto; }
 .btn-add-patrol { background: var(--canvas); border: 1.5px dashed var(--line); color: var(--ink3); font: inherit; font-size: .82rem; padding: 7px 14px; cursor: pointer; border-radius: var(--r); transition: all .12s; width: 100%; text-align: center; }
 .btn-add-patrol:hover { color: var(--blue); border-color: var(--blue); background: var(--blue-lt); }
@@ -266,7 +249,7 @@ select {
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px); background: var(--navy3); color: #fff; border-radius: 8px; padding: 11px 22px; font-size: .84rem; font-weight: 500; z-index: 200; opacity: 0; pointer-events: none; transition: all .22s; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,.22); }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* ── RESPONSIVE ── */
+
 /* ══════════ MOBILE ══════════ */
 @media (max-width: 600px) {
 
@@ -314,14 +297,14 @@ select {
   
   /* וידוא שהטבלה שומרת על רוחב מינימלי ולא נדחסת */
   #table-head, #table-body {
-    min-width: 650px; /* מבטיח שכל העמודות יישארו קריאות כמו במחשב */
+    min-width: 650px;
   }
 
   /* ביטול חוקי הכרטיסים הישנים והשארת מבנה ה-Grid המקורי */
   .tg-header { 
     display: grid !important; 
     position: sticky;
-    top: 0; /* בתוך אלמנט הגלילה האופקית */
+    top: 0;
   }
   
   .tg-row { 
@@ -340,7 +323,7 @@ select {
     gap: 0 !important;
   }
 
-  /* החזרת תצוגת עמודת סוג הפעילות שנמחקה במובייל הקודם */
+  /* החזרת תצוגת עמודת סוג הפעילות */
   .tg-row .td:nth-child(2) {
     display: flex !important;
   }
@@ -366,35 +349,151 @@ select {
   .toast { bottom: auto; top: 120px; font-size: .8rem; padding: 9px 18px; }
 }
 
-/* ── PRINT ── */
-@media print {
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  body, html { background: #fff !important; margin: 0; padding: 0; }
-  .topbar, .card#card-setup, .card#card-positions, .card#card-table { display: none !important; }
-  #print-area { display: block !important; }
 
-  .print-page { page-break-after: always; padding: 10mm 13mm; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 10pt; direction: rtl; }
+/* ══════════ PRINT / PDF ══════════ */
+@media print {
+  /* הגדרת עמוד לרוחב (Landscape) לניצול מקסימלי של הדף בשבצ"ק */
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-family: 'Arial Hebrew', Arial, sans-serif !important;
+    font-size: 10pt !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* הסתרת כפתורים ותפריטי הגדרה ב-PDF */
+  .topbar, 
+  #card-setup, 
+  #card-positions, 
+  .card-title-row, 
+  .patrol-template-row,
+  .row-add-action,
+  .toast,
+  button {
+    display: none !important;
+  }
+
+  .main {
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    max-width: 100% !important;
+  }
+
+  #card-table {
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  .table-scroll {
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #table-head, #table-body {
+    min-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* שמירה על יישור הגריד המקורי בהדפסה */
+  .tg-header, .tg-row {
+    display: grid !important;
+    page-break-inside: avoid !important;
+    background: #fff !important;
+  }
+
+  /* תמיכה באלמנטים הנוצרים דינמית דרך פונקציית הייצוא */
+  #print-area {
+    display: block !important;
+  }
+
+  .print-page {
+    page-break-after: always;
+    font-size: 10pt;
+    direction: rtl;
+    width: 100% !important;
+  }
   .print-page:last-child { page-break-after: avoid; }
 
-  .print-header { display: flex; justify-content: space-between; align-items: flex-end; background: #1B2A3B; color: #fff; padding: 8px 12px; margin-bottom: 10px; border-radius: 4px 4px 0 0; }
-  .print-title { font-size: 12pt; font-weight: 700; color: #fff; }
-  .print-sub   { font-size: 8.5pt; color: rgba(255,255,255,.7); margin-top: 2px; }
-  .print-meta  { font-size: 8.5pt; color: rgba(255,255,255,.8); text-align: left; line-height: 1.7; }
+  .print-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-end !important;
+    background: #1B2A3B !important;
+    color: #fff !important;
+    padding: 8px 12px !important;
+    margin-bottom: 10px !important;
+    border-radius: 4px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-title { font-size: 14pt !important; font-weight: 700 !important; color: #fff !important; }
+  .print-sub   { font-size: 9pt !important; color: rgba(255,255,255,.7) !important; margin-top: 2px; }
+  .print-meta  { font-size: 9pt !important; color: rgba(255,255,255,.8) !important; text-align: left !important; line-height: 1.5 !important; }
 
-  .print-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; direction: rtl; border: 1.5px solid #1B2A3B; }
-  .print-table th { background: #243447 !important; color: #fff !important; font-size: 8pt; font-weight: 700; padding: 7px 9px; text-align: right; border: 1px solid #1B2A3B; white-space: nowrap; }
-  .print-table td { padding: 7px 9px; border: 1px solid #C8CDD5; vertical-align: middle; }
+  .print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9.5pt !important;
+    direction: rtl !important;
+    border: 1.5px solid #1B2A3B !important;
+  }
+  .print-table th {
+    background: #243447 !important;
+    color: #fff !important;
+    font-size: 8.5pt !important;
+    font-weight: 700 !important;
+    padding: 7px 9px !important;
+    text-align: right !important;
+    border: 1px solid #1B2A3B !important;
+    white-space: nowrap !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-table td {
+    padding: 7px 9px !important;
+    border: 1px solid #C8CDD5 !important;
+    vertical-align: middle !important;
+  }
 
-  .print-table tr.pr-handoff td { background: #E8F1FB !important; }
-  .print-table tr.pr-break    td { background: #FEF2DC !important; }
-  .print-table tr.pr-patrol   td { background: #fff !important; }
-  .print-table tr.pr-section td { background: #1B2A3B !important; color: #fff !important; font-weight: 700; font-size: 8.5pt; border-color: #1B2A3B; padding: 5px 9px; letter-spacing: .06em; }
+  /* כפיית צבעי רקע של שורות בדוח ה-PDF */
+  .print-table tr.pr-handoff td { 
+    background: #E8F1FB !important; 
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-table tr.pr-break td { 
+    background: #FEF2DC !important; 
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-table tr.pr-patrol td { 
+    background: #fff !important; 
+  }
+  .print-table tr.pr-section td { 
+    background: #1B2A3B !important; 
+    color: #fff !important; 
+    font-weight: 700 !important; 
+    font-size: 9pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
 
-  .pr-time { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 10.5pt; white-space: nowrap; color: #1A1F2E; }
-  .pr-part  { color: #7A8899; font-size: 8pt; white-space: nowrap; }
-  .pr-type-handoff { color: #1A73C8; font-weight: 700; }
-  .pr-type-break   { color: #B8720A; font-weight: 700; }
-  .print-footer { margin-top: 7px; font-size: 7.5pt; color: #9AA3B0; border-top: 1px solid #DDE2EA; padding-top: 5px; }
-
-  @page { size: A4 portrait; margin: 0; }
+  .pr-time { font-family: var(--mono) !important; font-weight: 700 !important; font-size: 10.5pt !important; color: #1A1F2E !important; }
+  .pr-part { color: #7A8899 !important; font-size: 8.5pt !important; }
+  .pr-type-handoff { color: #1A73C8 !important; font-weight: 700 !important; }
+  .pr-type-break   { color: #B8720A !important; font-weight: 700 !important; }
+  .print-footer { margin-top: 8px; font-size: 8pt; color: #9AA3B0; border-top: 1px solid #DDE2EA; padding-top: 5px; }
 }
