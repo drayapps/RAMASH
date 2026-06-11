@@ -1,5 +1,5 @@
 /* ══════════════════════════════════
-   עזר לרמ"ש · app.js (מעודכן ומתוקן)
+   עזר לרמ"ש · app.js (גרסה סופית ומדויקת)
    ══════════════════════════════════ */
 
 /* ── TIME UTILS ── */
@@ -246,7 +246,7 @@ function addPatrol(pi) {
 }
 function delPatrol(idx) { S.patrols.splice(idx,1); renderTable(); }
 
-/* ══ PDF EXPORT (עמוד 1: לוח מרוכז נקי | עמודים הבאים: לוחות אישיים לעמדה 20) ══ */
+/* ══ PDF EXPORT (הדפסת טבלאות נטו - דף חפ"ק מרוכז + דפי משימות אישיים לעמדה 20) ══ */
 function exportPDF() {
   const date = document.getElementById('f-date').value||'—';
   const mgr  = document.getElementById('f-mgr').value||'—';
@@ -311,7 +311,7 @@ function exportPDF() {
     </tr>`;
   });
 
-  /* ── זיהוי ואיתור ID של עמדה שמקבלת "20" ── */
+  /* ── איתור מיועד לעמדה 20 ── */
   const targetPosObj = S.positions.find(p => p.lbl.includes('20'));
   const targetPosId = targetPosObj ? targetPosObj.id : null;
 
@@ -381,7 +381,7 @@ function exportPDF() {
   const posCols = `<th style="width:80px">שעה</th><th style="width:160px">סוג פעילות</th>${posThs}<th style="width:120px">חלק משמרת</th>`;
   const area = document.getElementById('print-area');
   
-  /* עמוד 1 המאוחד שמכיל רק את הטבלה המרוכזת ללא כפילויות */
+  /* הדפסת טבלאות נטו ללא שום אלמנט ממשקי */
   area.innerHTML = `
   <div class="print-page">
     <div class="print-header">
@@ -399,18 +399,8 @@ function exportPDF() {
   </div>
   ${guardPages}`;
 
-  area.style.display = 'block';
-  document.querySelector('.topbar').style.display='none';
-  document.querySelector('.main').style.display='none';
-  
-  setTimeout(() => {
-    window.print();
-    area.style.display='none';
-    area.innerHTML='';
-    document.querySelector('.topbar').style.display='flex';
-    document.querySelector('.main').style.display='flex';
-    toast('🖨️ PDF נשלח להדפסה');
-  }, 80);
+  // הפעלה מיידית של חלונית ההדפסה של הדפדפן (ה-CSS יעלים את שאר האתר וישאיר רק את זה)
+  window.print();
 }
 
 /* ══ EXCEL ══ */
