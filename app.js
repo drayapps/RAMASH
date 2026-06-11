@@ -246,7 +246,7 @@ function addPatrol(pi) {
 }
 function delPatrol(idx) { S.patrols.splice(idx,1); renderTable(); }
 
-/* ══ PDF EXPORT (לוח מרוכז + טבלאות משימה אישיות למאבטחים במרכז) ══ */
+/* ══ PDF EXPORT (לוח מרוכז + טבלאות משימה אישיות למאבטחי עמדה 20 במרכז) ══ */
 function exportPDF() {
   const date = document.getElementById('f-date').value||'—';
   const mgr  = document.getElementById('f-mgr').value||'—';
@@ -311,45 +311,48 @@ function exportPDF() {
     </tr>`;
   });
 
-  const seen = new Set();
+  /* ── הסינון החדש: איתור ID של עמדה שמכילה "20" בשמה ── */
+  const targetPosObj = S.positions.find(p => p.lbl.includes('20'));
+  const targetPosId = targetPosObj ? targetPosObj.id : null;
+
   const guardList = [];
-  S.parts.forEach(part => {
-    S.positions.forEach(pos => {
-      const n = part.assigns[pos.id];
+  if (targetPosId) {
+    const seen = new Set();
+    S.parts.forEach(part => {
+      const n = part.assigns[targetPosId];
       if(n && !seen.has(n)) { seen.add(n); guardList.push({name:n}); }
     });
-  });
+  }
 
   let guardPages = '';
   guardList.forEach(g => {
     let rows = '';
     let lastP = '';
     events.forEach(ev => {
-      const currentPosId = Object.keys(ev.guardMap).find(k => ev.guardMap[k] === g.name);
-      if(!currentPosId) return;
-
-      const posLabel = S.positions.find(p => p.id == currentPosId)?.lbl || 'עמדה';
+      // בודקים אם המאבטח רשום ספציפית בתוך "עמדה 20" ברגע האירוע הנוכחי
+      const guardInPos20 = ev.guardMap[targetPosId];
+      if(guardInPos20 !== g.name) return; // מסננים ומדלגים על שאר העמדות
 
       if(ev.partName !== lastP) {
         lastP = ev.partName;
         rows += `<tr class="pr-section">
-          <td colspan="4">${ev.partName} &nbsp;·&nbsp; ${ev.partRange} (שיבוץ: ${posLabel})</td>
+          <td colspan="4">${ev.partName} &nbsp;·&nbsp; ${ev.partRange} (שיבוץ: ${targetPosObj.lbl})</td>
         </tr>`;
       }
 
       let personalLabel = ev.label;
       if (ev.type === 'handoff') {
-        personalLabel = `כניסה לתפקיד ב${posLabel}`;
+        personalLabel = `כניסה לתפקיד ב${targetPosObj.lbl}`;
       } else if (ev.type === 'break') {
         personalLabel = `⏸️ יציאה להפסקה`;
       } else if (ev.type === 'patrol') {
-        personalLabel = `🛡️ סיור מתוך ${posLabel} (${ev.label})`;
+        personalLabel = `🛡️ סיור מתוך ${targetPosObj.lbl} (${ev.label})`;
       }
 
       rows += `<tr class="${rowCls(ev.type)}">
         <td class="pr-time">${ev.time}</td>
         <td class="${typeCls(ev.type)}">${personalLabel}</td>
-        <td><strong>${posLabel}</strong></td>
+        <td><strong>${targetPosObj.lbl}</strong></td>
         <td class="pr-part">${ev.partName}</td>
       </tr>`;
     });
@@ -359,7 +362,7 @@ function exportPDF() {
       <div class="print-header">
         <div>
           <div class="print-title">לוח משימות אישי: ${g.name}</div>
-          <div class="print-sub">${sn}</div>
+          <div class="print-sub">${sn} — גזרת ${targetPosObj.lbl}</div>
         </div>
         <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
       </div>
