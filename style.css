@@ -143,8 +143,8 @@ select {
   letter-spacing: .04em;
   padding: 12px 14px;
   white-space: nowrap;
+  text-align: center;
 }
-.th:first-child { text-align: center; }
 
 .tg-section {
   display: flex;
@@ -180,6 +180,7 @@ select {
   padding: 10px 14px;
   display: flex;
   align-items: center;
+  justify-content: center;
   min-height: var(--row-h);
   white-space: nowrap;
   overflow: hidden;
@@ -206,7 +207,7 @@ select {
   width: 100%; min-width: 110px; background: rgba(255,255,255,.75);
   border: 1.5px solid var(--line) !important; border-radius: 4px;
   font: inherit; font-size: .88rem; padding: 4px 10px; color: var(--ink);
-  transition: border-color .12s;
+  transition: border-color .12s; text-align: center;
 }
 .guard-input:hover { border-color: var(--ghost) !important; }
 .guard-input:focus { border-color: var(--blue) !important; box-shadow: 0 0 0 2px rgba(26,115,200,.12); outline: none; }
@@ -243,6 +244,9 @@ select {
 .btn-add-patrol:hover { color: var(--blue); border-color: var(--blue); background: var(--blue-lt); }
 
 .btn-del-patrol { background: none; border: none; color: var(--ghost); font-size: .9rem; padding: 4px 8px; cursor: pointer; border-radius: 4px; transition: all .12s; }
+<<<<<<< HEAD
+.btn-del-patrol:hover { color: var(--red); background: var(--red-lt); }
+=======
 .btn-del-patrol:hover { color: var(--red); background: var(--red-lt); }
 
 /* ── TOAST ── */
@@ -481,3 +485,4 @@ select {
   .pr-type-break   { color: #B8720A !important; font-weight: 700 !important; }
   .print-footer { margin-top: 8px; font-size: 8pt; color: #9AA3B0; border-top: 1px solid #DDE2EA; padding-top: 5px; }
 }
+>>>>>>> f96cd7e4b2c05fb54d693c5878535326223e560d

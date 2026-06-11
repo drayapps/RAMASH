@@ -1,7 +1,9 @@
 /* ══════════════════════════════════
-   עזר לרמ"ש · app.js (מעודכן ומתוקן)
+   עזר לרמ"ש · app.js (ניהול ורנדור)
    ══════════════════════════════════ */
 
+<<<<<<< HEAD
+=======
 /* ── TIME UTILS ── */
 const t2m = t => { if(!t) return 0; const [h,m] = t.split(':').map(Number); return h*60+m; };
 const m2t = m => { const v=((m%1440)+1440)%1440; return `${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`; };
@@ -61,6 +63,7 @@ const TEMPLATES = [
   },
 ];
 
+>>>>>>> f96cd7e4b2c05fb54d693c5878535326223e560d
 /* ── STATE ── */
 let S = {
   shiftType:'night', shiftName:'משמרת לילה', shiftStart:'21:30', shiftEnd:'06:10',
@@ -248,6 +251,8 @@ function addPatrol(pi) {
 }
 function delPatrol(idx) { S.patrols.splice(idx,1); renderTable(); }
 
+<<<<<<< HEAD
+=======
 /* ══ PDF EXPORT (לוח מרוכז + טבלאות משימה אישיות למאבטחים) ══ */
 function exportPDF() {
   const date = document.getElementById('f-date').value||'—';
@@ -411,6 +416,7 @@ function exportPDF() {
   }, 80);
 }
 
+>>>>>>> f96cd7e4b2c05fb54d693c5878535326223e560d
 /* ══ EXCEL ══ */
 function exportExcel() {
   const date=document.getElementById('f-date').value||'ללא';
