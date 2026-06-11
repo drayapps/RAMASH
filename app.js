@@ -1,694 +1,510 @@
-/* ══ CONFIG ══ */
+/* ══════════════════════════════════
+   עזר לרמ"ש · app.js
+   ══════════════════════════════════ */
+
+/* ── TIME UTILS ── */
+const t2m = t => { if(!t) return 0; const [h,m] = t.split(':').map(Number); return h*60+m; };
+const m2t = m => { const v=((m%1440)+1440)%1440; return `${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`; };
+const fmtDur = m => `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}שע`;
+
+/* ── SHIFT DEFAULTS ── */
 const SHIFT_CFG = {
-  morning:{ name:'משמרת בוקר',  start:'07:00',end:'15:00', periods:[{n:'שליש ראשון',s:'07:00',e:'10:00'},{n:'שליש שני',s:'10:00',e:'13:00'},{n:'שליש שלישי',s:'13:00',e:'15:00'}] },
-  noon:   { name:'משמרת צהריים',start:'15:00',end:'23:00', periods:[{n:'שליש ראשון',s:'15:00',e:'18:00'},{n:'שליש שני',s:'18:00',e:'21:00'},{n:'שליש שלישי',s:'21:00',e:'23:00'}] },
-  night:  { name:'משמרת לילה',  start:'21:30',end:'06:10', periods:[{n:'שליש ראשון',s:'21:30',e:'00:00'},{n:'שליש שני',s:'00:00',e:'03:00'},{n:'שליש שלישי',s:'03:00',e:'06:10'}] },
+  morning: { name:'משמרת בוקר',   start:'07:00', end:'15:00' },
+  noon:    { name:'משמרת צהריים', start:'15:00', end:'23:00' },
+  night:   { name:'משמרת לילה',   start:'21:30', end:'06:10' },
 };
-const PNAMES={2:['חלק ראשון','חלק שני'],3:['שליש ראשון','שליש שני','שליש שלישי'],4:['רבע ראשון','רבע שני','רבע שלישי','רבע רביעי'],5:['ח1','ח2','ח3','ח4','ח5'],6:['ח1','ח2','ח3','ח4','ח5','ח6']};
-const COLORS=['#1C3357','#1A4A6B','#15506E','#1E5F5F','#3A2E6B','#5E3020'];
-const PTYPES=['רגלי','רכוב','מעורב','קבוע'];
 
-/* ══ TIME HELPERS ══ */
-const t2m=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m};
-const m2t=m=>{const v=((m%1440)+1440)%1440;return`${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`};
-const tdiff=(a,b)=>{let d=t2m(b)-t2m(a);if(d<=0)d+=1440;return d};
-const fmtDur=m=>m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}שע`:`${m}'`;
+/* ── PATROL TYPES ── */
+const PTYPES = ['רגלי','רכוב','מעורב','קבוע'];
 
-/* ══ PATROL TEMPLATES — 3 per shift ══ */
-function genFixed(start,end,gap){
-  const patrols=[];let cur=t2m(start),en=t2m(end);
-  if(en<=cur)en+=1440;
-  while(cur<=en){patrols.push({time:m2t(cur),type:patrols.length%2===0?'רגלי':'רכוב'});cur+=gap;}
-  return patrols;
+function genFixed(start, end, gap) {
+  const list=[]; let cur=t2m(start), en=t2m(end);
+  if(en<=cur) en+=1440;
+  while(cur<=en) { list.push({time:m2t(cur), type:list.length%2===0?'רגלי':'רכוב'}); cur+=gap; }
+  return list;
 }
 
-const SHIFT_TEMPLATES = {
-  morning:[
-    { id:'m1',shift:'morning',name:'בוקר א – כל 30 דקות',desc:"16 סיורים · מרווח קבוע 30 דק'",
-      patrols:genFixed('07:00','15:00',30) },
-    { id:'m2',shift:'morning',name:'בוקר ב – משתנה (ביקורת+רגיל)',desc:"13 סיורים · מרווחים 25–45 דק'",
-      patrols:[
-        {time:'07:00',type:'רגלי'},{time:'07:30',type:'רכוב'},{time:'08:00',type:'רגלי'},
-        {time:'08:45',type:'רכוב'},{time:'09:15',type:'רגלי'},{time:'09:40',type:'קבוע'},
-        {time:'10:20',type:'רגלי'},{time:'11:00',type:'רכוב'},{time:'11:35',type:'רגלי'},
-        {time:'12:10',type:'רכוב'},{time:'12:50',type:'רגלי'},{time:'13:30',type:'רכוב'},
-        {time:'14:15',type:'רגלי'},
-      ]},
-    { id:'m3',shift:'morning',name:'בוקר ג – כל 45 דקות (רגוע)',desc:"11 סיורים · מרווח קבוע 45 דק'",
-      patrols:genFixed('07:00','15:00',45) },
-  ],
-  noon:[
-    { id:'n1',shift:'noon',name:'צהריים א – כל 30 דקות',desc:"16 סיורים · מרווח קבוע 30 דק'",
-      patrols:genFixed('15:00','23:00',30) },
-    { id:'n2',shift:'noon',name:'צהריים ב – משתנה (שעות עומס)',desc:"14 סיורים · צפוף 17:00–20:00",
-      patrols:[
-        {time:'15:00',type:'רגלי'},{time:'15:40',type:'רכוב'},{time:'16:20',type:'רגלי'},
-        {time:'17:00',type:'רכוב'},{time:'17:25',type:'רגלי'},{time:'17:50',type:'רכוב'},
-        {time:'18:20',type:'רגלי'},{time:'18:50',type:'רכוב'},{time:'19:20',type:'רגלי'},
-        {time:'19:55',type:'רכוב'},{time:'20:30',type:'רגלי'},{time:'21:10',type:'רכוב'},
-        {time:'21:50',type:'רגלי'},{time:'22:30',type:'רכוב'},
-      ]},
-    { id:'n3',shift:'noon',name:'צהריים ג – כל 35 דקות',desc:"14 סיורים · מרווח קבוע 35 דק'",
-      patrols:genFixed('15:00','23:00',35) },
-  ],
-  night:[
-    { id:'l1',shift:'night',name:'לילה א – משתנה (מהדוגמה)',desc:"14 סיורים · מרווחים 20–40 דק'",
-      patrols:[
-        {time:'23:30',type:'רגלי'},{time:'00:05',type:'רכוב'},{time:'00:25',type:'רגלי'},
-        {time:'01:00',type:'רכוב'},{time:'01:23',type:'רגלי'},{time:'02:00',type:'רכוב'},
-        {time:'02:40',type:'רגלי'},{time:'03:05',type:'רכוב'},{time:'03:35',type:'רגלי'},
-        {time:'04:00',type:'רכוב'},{time:'04:20',type:'רגלי'},{time:'04:55',type:'רכוב'},
-        {time:'05:30',type:'רגלי'},{time:'06:00',type:'רגלי'},
-      ]},
-    { id:'l2',shift:'night',name:'לילה ב – כל 25 דקות (מוגבר)',desc:"21 סיורים · מרווח קבוע 25 דק'",
-      patrols:genFixed('21:30','06:10',25) },
-    { id:'l3',shift:'night',name:'לילה ג – כל 35 דקות (רגיל)',desc:"15 סיורים · מרווח קבוע 35 דק'",
-      patrols:genFixed('21:30','06:10',35) },
-  ],
-};
+const TEMPLATES = [
+  { id:'t1', name:'כל 25 דקות (מוגבר)',  fn:() => genFixed(S.shiftStart, S.shiftEnd, 25) },
+  { id:'t2', name:'כל 30 דקות (סטנדרט)', fn:() => genFixed(S.shiftStart, S.shiftEnd, 30) },
+  { id:'t3', name:'כל 35 דקות (רגיל)',    fn:() => genFixed(S.shiftStart, S.shiftEnd, 35) },
+  { id:'t4', name:'כל 45 דקות (רגוע)',    fn:() => genFixed(S.shiftStart, S.shiftEnd, 45) },
+  { id:'t5', name:'משתנה – לילה',
+    fn:() => [
+      {time:'23:30',type:'רגלי'},{time:'00:05',type:'רכוב'},{time:'00:25',type:'רגלי'},
+      {time:'01:00',type:'רכוב'},{time:'01:23',type:'רגלי'},{time:'02:00',type:'רכוב'},
+      {time:'02:40',type:'רגלי'},{time:'03:05',type:'רכוב'},{time:'03:35',type:'רגלי'},
+      {time:'04:00',type:'רכוב'},{time:'04:20',type:'רגלי'},{time:'04:55',type:'רכוב'},
+      {time:'05:30',type:'רגלי'},{time:'06:00',type:'רגלי'},
+    ]
+  },
+];
 
-/* ══ STATE ══ */
+/* ── STATE ── */
 let S = {
+  shiftType:'night', shiftName:'משמרת לילה', shiftStart:'21:30', shiftEnd:'06:10',
+  splitN:4,
   positions:[{id:1,lbl:'עמדה 10'},{id:2,lbl:'עמדה 20'}],
-  periods:[], pid:20, posId:3,
-  shiftType:'night',
-  get templates(){ return SHIFT_TEMPLATES[this.shiftType]; },
-  selectedTemplate:'l1',
+  parts:[],    // [{id,name,start,end,assigns:{posId:guardName},brk}]
+  patrols:[],  // [{id,time,type,note}]
+  _pid:100,
 };
-const uid    = ()=>++S.pid;
-const mkPat  = (time='',type='רגלי')=>({id:uid(),time,gap:'',type,note:''});
-const mkPer  = (n,s,e,ci)=>({id:uid(),name:n,start:s,end:e,color:COLORS[ci%COLORS.length],open:false,assigns:{},brk:'',patrols:[mkPat(),mkPat(),mkPat()]});
-const getP   = id=>S.periods.find(p=>p.id===id);
-const getPat = (pid,tid)=>getP(pid)?.patrols.find(t=>t.id===tid);
-const getTmpl= id=>Object.values(SHIFT_TEMPLATES).flat().find(t=>t.id===id);
+const uid = () => ++S._pid;
 
-/* ══ LOAD SHIFT ══ */
-function loadShift(type){
-  const c=SHIFT_CFG[type];
-  document.getElementById('cfg-name').value=c.name;
-  document.getElementById('cfg-start').value=c.start;
-  document.getElementById('cfg-end').value=c.end;
-  S.shiftType=type;
-  S.periods=c.periods.map((p,i)=>mkPer(p.n,p.s,p.e,i));
-  // pick first template of this shift type as default
-  S.selectedTemplate=S.templates[0].id;
-  updateSplitHint(3);
-  renderTemplateCards();
+/* ── normalise time key relative to shift start ── */
+function normKey(time) {
+  let m = t2m(time);
+  const ref = t2m(S.shiftStart);
+  /* if time looks like it's past midnight and ref is evening, push it forward */
+  if(m < ref - 120) m += 1440;
+  return m;
 }
 
-/* ══ APPLY TEMPLATE TO ALL PERIODS ══ */
-function applyTemplate(tmplId){
-  const tmpl=getTmpl(tmplId);
-  if(!tmpl)return;
-  S.selectedTemplate=tmplId;
+/* ── find which part owns a patrol time ── */
+function findPart(time) {
+  const tm = normKey(time);
+  return S.parts.find(p => {
+    const sm = normKey(p.start);
+    const em_raw = t2m(p.end);
+    let em = em_raw <= t2m(p.start) ? em_raw+1440 : em_raw;
+    /* normalise em relative to shift start too */
+    if(em < t2m(S.shiftStart)-120) em += 1440;
+    return tm >= sm && tm < em;
+  }) || S.parts[S.parts.length-1];
+}
 
-  // distribute patrols across periods by time range
-  S.periods.forEach(p=>{
-    const sm=t2m(p.start), em_raw=t2m(p.end);
-    const em=em_raw<=sm?em_raw+1440:em_raw;
-    const mine=tmpl.patrols.filter(pt=>{
-      const pm=t2m(pt.time);
-      // handle cross-midnight
-      const pm2=pm<sm?pm+1440:pm;
-      return pm2>=sm && pm2<em;
-    });
-    p.patrols=mine.length>0
-      ? mine.map(pt=>mkPat(pt.time,pt.type))
-      : [mkPat('',tmpl.patrols[0]?.type||'רגלי')];
-    // compute gaps
-    p.patrols.forEach((pt,i)=>{
-      if(i>0){const prev=p.patrols[i-1];pt.gap=prev.time&&pt.time?String(tdiff(prev.time,pt.time)):''}
-    });
+/* ══ BUILD PARTS ══ */
+function buildParts(n) {
+  let sm = t2m(S.shiftStart), em = t2m(S.shiftEnd);
+  if(em <= sm) em += 1440;
+  const slice = Math.floor((em-sm)/n);
+  const NAMES = {
+    3:['חלק ראשון','חלק שני','חלק שלישי'],
+    4:['חלק ראשון','חלק שני','חלק שלישי','חלק רביעי'],
+    5:['חלק ראשון','חלק שני','חלק שלישי','חלק רביעי','חלק חמישי'],
+  };
+  const names = NAMES[n] || Array.from({length:n},(_,i)=>`חלק ${i+1}`);
+  const old = S.parts;
+  S.parts = Array.from({length:n}, (_,i) => {
+    const s = m2t(sm+i*slice), e = m2t(i===n-1?em:sm+(i+1)*slice);
+    const o = old[i];
+    return { id:uid(), name:names[i], start:s, end:e, assigns:o?{...o.assigns}:{}, brk:o?o.brk:'' };
   });
-
-  renderPeriods();
-  renderTemplateCards();
-  toast(`✅ תבנית "${tmpl.name}" הוחלה`);
+  S.splitN = n;
 }
 
-/* ══ TEMPLATE CARDS ══ */
-function renderTemplateCards(){
-  const shiftLabel={morning:'🌅 בוקר',noon:'☀️ צהריים',night:'🌙 לילה'}[S.shiftType]||'';
-  document.getElementById('template-cards').innerHTML=
-    `<div style="font-size:.7rem;color:var(--t3);margin-bottom:6px;font-weight:700">תבניות עבור ${shiftLabel}</div>`+
-    S.templates.map(t=>`
-    <div class="tmpl-card${S.selectedTemplate===t.id?' selected':''}" id="tmpl-card-${t.id}">
-      <div class="tmpl-head" onclick="selectTemplate('${t.id}')">
-        <div class="tmpl-radio"></div>
-        <div class="tmpl-info">
-          <div class="tmpl-name">${t.name}</div>
-          <div class="tmpl-desc">${t.desc}</div>
-        </div>
-        <button class="tmpl-apply-btn" onclick="event.stopPropagation();applyTemplate('${t.id}')">החל</button>
-      </div>
-      <div class="tmpl-timeline">
-        <div class="timeline-scroll">${timelineHTML(t)}</div>
-      </div>
-    </div>`).join('');
-}
-function selectTemplate(id){
-  S.selectedTemplate=id;
-  renderTemplateCards();
-}
-function timelineHTML(t){
-  return t.patrols.map((pt,i)=>{
-    const gap=i>0&&t.patrols[i-1].time&&pt.time?tdiff(t.patrols[i-1].time,pt.time):null;
-    const sep=gap?`<div class="tl-sep">·${gap}'</div>`:'';
-    return `${sep}<div class="tl-dot"><div class="tl-circle">${i+1}</div><div class="tl-time">${pt.time||'--:--'}</div><div class="tl-gap">${pt.type==='רכוב'?'🚗':'🚶'}</div></div>`;
-  }).join('');
+/* ══ APPLY TEMPLATE ══ */
+function applyTemplate(id) {
+  const t = TEMPLATES.find(x=>x.id===id); if(!t) return;
+  S.patrols = t.fn().map(p=>({id:uid(),time:p.time,type:p.type,note:''}));
+  renderTable();
+  toast(`✅ תבנית "${t.name}" — ${S.patrols.length} סיורים`);
 }
 
-/* ══ TEMPLATE EDITOR ══ */
-let editingTmplId=null;
-function openTemplateEditor(id){
-  editingTmplId=id;
-  const t=getTmpl(id);
-  document.getElementById('modal-title').textContent=`עריכת: ${t.name}`;
-  renderModalBody(t);
-  document.getElementById('modal-overlay').classList.add('open');
-  document.getElementById('template-modal').classList.add('open');
-}
-function renderModalBody(t){
-  document.getElementById('modal-body').innerHTML=`
-    <div class="modal-tmpl-name-row">
-      <label>שם:</label>
-      <input type="text" id="modal-tmpl-name" value="${t.name}">
-    </div>
-    <div class="modal-patrol-list" id="modal-patrol-list">
-      ${t.patrols.map((pt,i)=>modalPatrolRow(pt,i,t.patrols)).join('')}
-    </div>
-    <button class="modal-add-patrol" onclick="modalAddPatrol()">＋ הוסף סיור לתבנית</button>
-  `;
-}
-function modalPatrolRow(pt,i,all){
-  const gap=i>0&&all[i-1].time&&pt.time?`${tdiff(all[i-1].time,pt.time)}'`:'';
-  return `
-    <div class="modal-patrol-row" data-idx="${i}">
-      <div class="mpr-n">${i+1}</div>
-      <input class="mpr-time" type="time" value="${pt.time}" onchange="modalUpdatePt(${i},'time',this.value)">
-      <select class="mpr-type" onchange="modalUpdatePt(${i},'type',this.value)">
-        ${PTYPES.map(tp=>`<option${tp===pt.type?' selected':''}>${tp}</option>`).join('')}
-      </select>
-      <span class="mpr-gap">${gap}</span>
-      <button class="mpr-del" onclick="modalDelPt(${i})">✕</button>
-    </div>`;
-}
-function modalUpdatePt(idx,field,val){
-  const t=getTmpl(editingTmplId);
-  t.patrols[idx][field]=val;
-  // re-render gaps only
-  const rows=document.querySelectorAll('.modal-patrol-row');
-  rows.forEach((row,i)=>{
-    if(i===0){row.querySelector('.mpr-gap').textContent='';return;}
-    const prev=t.patrols[i-1],cur=t.patrols[i];
-    row.querySelector('.mpr-gap').textContent=prev.time&&cur.time?`${tdiff(prev.time,cur.time)}'`:'';
-  });
-}
-function modalDelPt(idx){
-  const t=getTmpl(editingTmplId);
-  if(t.patrols.length<2)return;
-  t.patrols.splice(idx,1);
-  renderModalBody(t);
-}
-function modalAddPatrol(){
-  const t=getTmpl(editingTmplId);
-  t.patrols.push({time:'',type:'רגלי'});
-  renderModalBody(t);
-  // scroll to bottom
-  const mb=document.getElementById('modal-body');
-  setTimeout(()=>mb.scrollTo({top:mb.scrollHeight,behavior:'smooth'}),50);
-}
-function saveTemplateEdit(){
-  const t=getTmpl(editingTmplId);
-  const newName=document.getElementById('modal-tmpl-name').value.trim();
-  if(newName) t.name=newName;
-  // update desc
-  t.desc=`${t.patrols.length} סיורים`;
-  closeTemplateEditor();
-  renderTemplateCards();
-  toast('✅ תבנית עודכנה');
-}
-function closeTemplateEditor(){
-  document.getElementById('modal-overlay').classList.remove('open');
-  document.getElementById('template-modal').classList.remove('open');
-  editingTmplId=null;
-}
-
-/* ══ SPLIT ══ */
-function splitPeriods(n){
-  const s0=document.getElementById('cfg-start').value;
-  const e0=document.getElementById('cfg-end').value;
-  if(!s0||!e0){toast('הגדר שעות משמרת קודם');return;}
-  let sm=t2m(s0),em=t2m(e0);
-  if(em<=sm)em+=1440;
-  const slice=Math.floor((em-sm)/n);
-  const names=PNAMES[n]||Array.from({length:n},(_,i)=>`חלק ${i+1}`);
-  S.periods=Array.from({length:n},(_,i)=>mkPer(names[i],m2t(sm+i*slice),m2t(i===n-1?em:sm+(i+1)*slice),i));
-  renderPeriods(); updateSplitHint(n);
-}
-function updateSplitHint(n){
-  const s0=document.getElementById('cfg-start').value;
-  const e0=document.getElementById('cfg-end').value;
-  const el=document.getElementById('split-hint');
-  if(!s0||!e0){el.textContent='';return;}
-  let sm=t2m(s0),em=t2m(e0);if(em<=sm)em+=1440;
-  const slice=Math.floor((em-sm)/n);
-  const label={2:'חלקים',3:'שלישים',4:'רבעים',5:'חמישיות',6:'חלקים'}[n]||'חלקים';
-  el.textContent=`${n} ${label} · ${fmtDur(slice)} כל אחד`;
-}
-
-/* ══ POSITIONS ══ */
-function renderPositions(){
-  document.getElementById('positions-grid').innerHTML=
+/* ══ RENDER POSITIONS ══ */
+function renderPositions() {
+  document.getElementById('positions-list').innerHTML =
     S.positions.map((p,i)=>`
-      <div class="pos-item">
-        <div class="pos-num">${i+1}</div>
+      <div class="pos-row">
+        <div class="pos-badge">${i+1}</div>
         <input type="text" value="${p.lbl}" placeholder="שם עמדה"
-          onchange="S.positions.find(x=>x.id==${p.id}).lbl=this.value;renderPeriods()">
-        <button class="btn-icon-sm" onclick="delPos(${p.id})">✕</button>
+          onchange="S.positions.find(x=>x.id===${p.id}).lbl=this.value;renderTable()">
+        <button class="btn-del" onclick="delPos(${p.id})">✕</button>
       </div>`).join('');
 }
-function delPos(id){
+function delPos(id) {
   if(S.positions.length<2){toast('נדרשת לפחות עמדה אחת');return;}
   S.positions=S.positions.filter(p=>p.id!==id);
-  renderPositions();renderPeriods();
+  S.parts.forEach(p=>delete p.assigns[id]);
+  renderPositions(); renderTable();
 }
 
-/* ══ RENDER PERIODS ══ */
-function renderPeriods(){
-  document.getElementById('periods-wrap').innerHTML=S.periods.map(p=>periodHTML(p)).join('');
-}
-function guardChipsHTML(p){
-  const chips=S.positions.map(pos=>{
-    const v=p.assigns[pos.id]||'';
-    return `<span class="guard-chip${v?'':' empty'}">${v||pos.lbl}</span>`;
-  }).join('');
-  return `<div class="guard-chips">${chips}</div>`;
-}
-function patrolRowsHTML(p){
-  return p.patrols.map((pt,i)=>`
-    <tr>
-      <td class="row-n">${i+1}</td>
-      <td><input type="time" value="${pt.time}" onchange="getPat(${p.id},${pt.id}).time=this.value;refreshGap(${p.id},${pt.id})"></td>
-      <td style="color:var(--t3);font-size:.8rem;text-align:center" id="gap-d-${p.id}-${pt.id}">${pt.gap?pt.gap+"'":''}</td>
-      <td><select onchange="getPat(${p.id},${pt.id}).type=this.value">${PTYPES.map(t=>`<option${t===pt.type?' selected':''}>${t}</option>`).join('')}</select></td>
-      <td><input type="text" value="${pt.note}" placeholder="הערה..." onchange="getPat(${p.id},${pt.id}).note=this.value"></td>
-      <td><button class="btn-icon-sm" onclick="delPat(${p.id},${pt.id})">✕</button></td>
-    </tr>`).join('');
-}
-function mobilePatrolRowsHTML(p){
-  return p.patrols.map((pt,i)=>`
-    <div class="patrol-row-mobile">
-      <div class="patrol-n">${i+1}</div>
-      <input type="time" value="${pt.time}" onchange="getPat(${p.id},${pt.id}).time=this.value;refreshGap(${p.id},${pt.id})">
-      <span class="prm-gap" id="gap-m-${p.id}-${pt.id}">${pt.gap?pt.gap+"'":'·'}</span>
-      <select onchange="getPat(${p.id},${pt.id}).type=this.value">${PTYPES.map(t=>`<option${t===pt.type?' selected':''}>${t}</option>`).join('')}</select>
-      <button class="btn-icon-sm" onclick="delPat(${p.id},${pt.id})">✕</button>
-    </div>`).join('');
-}
-function refreshGap(pid,tid){
-  const p=getP(pid); if(!p)return;
-  const idx=p.patrols.findIndex(pt=>pt.id===tid);
-  if(idx<1)return;
-  const prev=p.patrols[idx-1],cur=p.patrols[idx];
-  if(!prev.time||!cur.time)return;
-  const g=tdiff(prev.time,cur.time);
-  cur.gap=String(g);
-  const dEl=document.getElementById(`gap-d-${pid}-${tid}`);
-  const mEl=document.getElementById(`gap-m-${pid}-${tid}`);
-  if(dEl)dEl.textContent=g+"'";
-  if(mEl)mEl.textContent=g+"'";
+/* ══ SPLIT HINT ══ */
+function renderSplitHint(n) {
+  let sm=t2m(S.shiftStart),em=t2m(S.shiftEnd);
+  if(em<=sm)em+=1440;
+  document.getElementById('split-hint').textContent=`${n} חלקים · ${fmtDur(Math.floor((em-sm)/n))} כל אחד`;
 }
 
-function periodHTML(p){
-  const assignRows=S.positions.map(pos=>`
-    <div class="assign-row">
-      <div class="assign-label">${S.positions.indexOf(pos)+1}</div>
-      <input type="text" value="${p.assigns[pos.id]||''}" placeholder="${pos.lbl}"
-        onchange="getP(${p.id}).assigns[${pos.id}]=this.value;renderPeriodHead(${p.id})">
-    </div>`).join('');
+/* ══════════════════════════════════════
+   MAIN TABLE
+   Structure per part:
+     • SECTION ROW  — part name + editable start/end times
+     • HANDOFF ROW  — guard inputs per position
+     • BREAK ROW    — break time input
+     • PATROL ROWs  — patrols in this time window
+     • ADD PATROL   — button
+══════════════════════════════════════ */
+function renderTable() {
+  const pc = S.positions.length;
+  /* thead */
+  document.getElementById('table-head').innerHTML = `<tr>
+    <th style="width:70px">שעה</th>
+    <th style="width:115px">סוג</th>
+    ${S.positions.map(p=>`<th>${p.lbl}</th>`).join('')}
+    <th style="width:90px">הערה</th>
+    <th style="width:34px"></th>
+  </tr>`;
 
-  return `
-  <div class="period-card" id="pcard-${p.id}">
-    <div class="period-head" onclick="togglePer(${p.id})">
-      <div class="period-left-bar" style="background:${p.color}"></div>
-      <div class="period-info">
-        <div class="period-name">${p.name}</div>
-        <div class="period-time">${p.start||'--:--'} – ${p.end||'--:--'}</div>
-      </div>
-      <div class="period-summary">
-        ${guardChipsHTML(p)}
-        <span class="patrol-badge">⚡ ${p.patrols.length}</span>
-      </div>
-      <div class="chevron-icon ${p.open?'open':''}">›</div>
-    </div>
-    <div class="period-body" ${p.open?'':'style="display:none"'}>
-      <div class="period-edit-row">
-        <input type="text" value="${p.name}" onchange="getP(${p.id}).name=this.value;renderPeriodHead(${p.id})">
-        <div class="period-time-row">
-          <input type="time" value="${p.start}" onchange="getP(${p.id}).start=this.value;renderPeriodHead(${p.id})">
-          <span class="period-time-sep">–</span>
-          <input type="time" value="${p.end}"   onchange="getP(${p.id}).end=this.value;renderPeriodHead(${p.id})">
+  let html = '';
+  S.parts.forEach((part,pi) => {
+    const sm = normKey(part.start);
+    const em_raw = t2m(part.end);
+    let em = em_raw <= t2m(part.start) ? em_raw+1440 : em_raw;
+    if(em < t2m(S.shiftStart)-120) em+=1440;
+
+    /* ── SECTION ROW with editable times ── */
+    html += `<tr class="section-row">
+      <td colspan="${pc+4}">
+        <div class="section-inner">
+          <div class="section-left">
+            <input class="part-time-inp" type="time" value="${part.start}"
+              title="שעת התחלה"
+              onchange="S.parts[${pi}].start=this.value;renderTable();renderSplitHint(S.splitN)">
+            <span class="section-dash">–</span>
+            <input class="part-time-inp" type="time" value="${part.end}"
+              title="שעת סיום"
+              onchange="S.parts[${pi}].end=this.value;renderTable();renderSplitHint(S.splitN)">
+          </div>
+          <div class="section-name">${part.name}</div>
         </div>
-        <button class="btn-del-period" onclick="delPer(${p.id})">הסר</button>
-      </div>
-      <div class="assign-section">
-        <div class="assign-section-title">שיבוץ עובדים</div>
-        <div class="assign-grid">${assignRows}</div>
-        <div class="break-row">
-          <span class="break-label">⏸ הפסקה</span>
-          <input type="time" value="${p.brk}" onchange="getP(${p.id}).brk=this.value">
-        </div>
-      </div>
-      <div class="patrol-section">
-        <div class="patrol-section-title">סיורים</div>
-        <div class="patrol-table-wrap">
-          <table class="patrol-table">
-            <thead><tr><th>#</th><th>שעה</th><th>מרווח</th><th>סוג</th><th>הערות</th><th></th></tr></thead>
-            <tbody id="ptbody-${p.id}">${patrolRowsHTML(p)}</tbody>
-          </table>
-        </div>
-        <div class="patrol-mobile-list" id="pmobile-${p.id}">${mobilePatrolRowsHTML(p)}</div>
-        <button class="btn-add-patrol" onclick="addPat(${p.id})">＋ הוסף סיור</button>
-      </div>
-    </div>
-  </div>`;
-}
-function renderPeriodHead(pid){
-  const p=getP(pid);if(!p)return;
-  const card=document.getElementById(`pcard-${pid}`);if(!card)return;
-  card.querySelector('.period-name').textContent=p.name;
-  card.querySelector('.period-time').textContent=`${p.start||'--:--'} – ${p.end||'--:--'}`;
-  card.querySelector('.period-summary').innerHTML=guardChipsHTML(p)+`<span class="patrol-badge">⚡ ${p.patrols.length}</span>`;
-}
+      </td>
+    </tr>`;
 
-/* ══ ACTIONS ══ */
-function togglePer(id){
-  const p=getP(id);if(!p)return;
-  p.open=!p.open;
-  document.querySelector(`#pcard-${id} .period-body`).style.display=p.open?'':'none';
-  document.querySelector(`#pcard-${id} .chevron-icon`).classList.toggle('open',p.open);
-}
-function delPer(id){
-  if(S.periods.length<2){toast('חייב להישאר לפחות תקופה');return;}
-  S.periods=S.periods.filter(p=>p.id!==id);renderPeriods();
-}
-function addPat(pid){
-  const p=getP(pid);if(!p)return;
-  p.patrols.push(mkPat());
-  document.getElementById(`ptbody-${pid}`).innerHTML=patrolRowsHTML(p);
-  document.getElementById(`pmobile-${pid}`).innerHTML=mobilePatrolRowsHTML(p);
-  renderPeriodHead(pid);
-}
-function delPat(pid,tid){
-  const p=getP(pid);if(!p||p.patrols.length<2)return;
-  p.patrols=p.patrols.filter(pt=>pt.id!==tid);
-  document.getElementById(`ptbody-${pid}`).innerHTML=patrolRowsHTML(p);
-  document.getElementById(`pmobile-${pid}`).innerHTML=mobilePatrolRowsHTML(p);
-  renderPeriodHead(pid);
-}
+    /* ── HANDOFF ROW ── */
+    const guardCells = S.positions.map(pos=>`
+      <td><input type="text" class="guard-input"
+        value="${part.assigns[pos.id]||''}" placeholder="${pos.lbl}"
+        onchange="S.parts[${pi}].assigns[${pos.id}]=this.value"></td>`).join('');
+    html += `<tr class="row-handoff">
+      <td class="cell-time">${part.start}</td>
+      <td><span class="type-badge badge-handoff">🔄 חילוף</span></td>
+      ${guardCells}
+      <td></td><td></td>
+    </tr>`;
 
-/* ══ NAVIGATE ══ */
-function navigate(pg){
-  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('[data-page]').forEach(x=>x.classList.remove('active'));
-  document.getElementById('page-'+pg).classList.add('active');
-  document.querySelectorAll(`[data-page="${pg}"]`).forEach(x=>x.classList.add('active'));
-  const titles={shabzak:'📋 שבצ"ק',incidents:'🚨 אירועים',guards:'👥 כוח אדם',reports:'📊 דוחות',procedures:'📖 נהלים'};
-  document.getElementById('page-title').textContent=titles[pg]||pg;
-  document.getElementById('action-bar').style.display=pg==='shabzak'?'flex':'none';
-  window.scrollTo(0,0);
-}
+    /* ── BREAK ROW ── */
+    const empties = S.positions.map(()=>'<td></td>').join('');
+    html += `<tr class="row-break">
+      <td class="cell-time">
+        <input type="time" class="break-time-input" value="${part.brk||''}"
+          onchange="S.parts[${pi}].brk=this.value">
+      </td>
+      <td><span class="type-badge badge-break">⏸ הפסקה</span></td>
+      ${empties}<td></td><td></td>
+    </tr>`;
 
-/* ══ EXPORT ══ */
-function exportExcel(){
-  const date=document.getElementById('f-date').value;
-  const mgr=document.getElementById('f-mgr').value;
-  const name=document.getElementById('cfg-name').value;
-  const rows=[[`עזר לרמ"ש — ${name}`],[`תאריך: ${date}   רמ"ש: ${mgr}`],[]];
-  S.periods.forEach(p=>{
-    rows.push([`${p.name} | ${p.start} – ${p.end}`]);
-    rows.push(['', ...S.positions.map(x=>x.lbl),'הפסקה']);
-    rows.push(['', ...S.positions.map(x=>p.assigns[x.id]||''),p.brk]);
-    rows.push([]);
-    rows.push(['','#','שעה','מרווח','סוג','הערות']);
-    p.patrols.forEach((pt,i)=>rows.push(['',i+1,pt.time,pt.gap?pt.gap+"'":'',pt.type,pt.note]));
-    rows.push([]);
+    /* ── PATROL ROWS ── */
+    const mine = S.patrols.filter(pt => {
+      if(!pt.time) return pi===0;
+      const k = normKey(pt.time);
+      return k >= sm && k < em;
+    });
+    mine.forEach(pt => {
+      const idx = S.patrols.indexOf(pt);
+      const icon = pt.type==='רכוב'?'🚗':pt.type==='קבוע'?'📍':'🚶';
+      const opts = PTYPES.map(tp=>`<option${tp===pt.type?' selected':''}>${tp}</option>`).join('');
+      html += `<tr class="row-patrol">
+        <td class="cell-time">
+          <input type="time" class="patrol-time-input" value="${pt.time}"
+            onchange="S.patrols[${idx}].time=this.value;renderTable()">
+        </td>
+        <td>
+          <span style="font-size:.85rem;margin-left:3px">${icon}</span>
+          <select class="patrol-type-select"
+            onchange="S.patrols[${idx}].type=this.value;renderTable()">${opts}</select>
+        </td>
+        ${S.positions.map(()=>'<td></td>').join('')}
+        <td><input type="text" class="guard-input" value="${pt.note||''}" placeholder="הערה"
+          onchange="S.patrols[${idx}].note=this.value"></td>
+        <td><button class="btn-del-patrol" onclick="delPatrol(${idx})">✕</button></td>
+      </tr>`;
+    });
+
+    /* ── ADD PATROL ── */
+    html += `<tr class="row-patrol"><td colspan="${pc+4}" style="padding:3px 10px">
+      <button class="btn-add-patrol" onclick="addPatrol(${pi})">＋ סיור ל${part.name}</button>
+    </td></tr>`;
   });
-  const wb=XLSX.utils.book_new();
-  const ws=XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols']=[16,8,...S.positions.map(()=>({wch:18})),12,8,14,10,20].map(w=>typeof w==='number'?{wch:w}:w);
+
+  document.getElementById('table-body').innerHTML = html;
+}
+
+function addPatrol(pi) {
+  const part = S.parts[pi];
+  let sm=normKey(part.start), em_raw=t2m(part.end);
+  let em = em_raw<=t2m(part.start)?em_raw+1440:em_raw;
+  if(em<t2m(S.shiftStart)-120)em+=1440;
+  const mid = m2t(Math.floor((sm+em)/2));
+  S.patrols.push({id:uid(),time:mid,type:'רגלי',note:''});
+  renderTable();
+}
+function delPatrol(idx) { S.patrols.splice(idx,1); renderTable(); }
+
+/* ══════════════════════════════════════
+   PDF EXPORT
+   Page 1 — כל האירועים לפי סדר זמנים
+            עמודות: שעה | סוג | כל עמדה | חלק
+   Page N — לכל מאבטח: אירועים שלו בלבד
+            שעה | סוג/משימה | חלק
+══════════════════════════════════════ */
+function exportPDF() {
+  const date = document.getElementById('f-date').value||'—';
+  const mgr  = document.getElementById('f-mgr').value||'—';
+  const sn   = S.shiftName;
+
+  /* ── build sorted event list ── */
+  const events = [];
+  const ref = t2m(S.shiftStart);
+
+  S.parts.forEach(part => {
+    /* handoff */
+    events.push({
+      key: normKey(part.start),
+      time: part.start,
+      type: 'handoff',
+      label: 'חילוף משמרת',
+      partName: part.name,
+      partRange: `${part.start}–${part.end}`,
+      guardMap: Object.fromEntries(S.positions.map(pos=>[pos.id, part.assigns[pos.id]||''])),
+    });
+    /* break */
+    if(part.brk) events.push({
+      key: normKey(part.brk),
+      time: part.brk,
+      type: 'break',
+      label: 'הפסקה',
+      partName: part.name,
+      partRange: `${part.start}–${part.end}`,
+      guardMap: Object.fromEntries(S.positions.map(pos=>[pos.id, part.assigns[pos.id]||''])),
+    });
+  });
+  S.patrols.forEach(pt => {
+    if(!pt.time) return;
+    const part = findPart(pt.time);
+    events.push({
+      key: normKey(pt.time),
+      time: pt.time,
+      type: 'patrol',
+      label: `סיור ${pt.type}${pt.note?' — '+pt.note:''}`,
+      partName: part?part.name:'',
+      partRange: part?`${part.start}–${part.end}`:'',
+      guardMap: part ? Object.fromEntries(S.positions.map(pos=>[pos.id, part.assigns[pos.id]||''])) : {},
+    });
+  });
+  events.sort((a,b)=>a.key-b.key);
+
+  /* ── helper: row class & label colour ── */
+  const rowCls  = t => t==='handoff'?'pr-handoff':t==='break'?'pr-break':'pr-patrol';
+  const typeCls = t => t==='handoff'?'pr-type-handoff':t==='break'?'pr-type-break':'pr-type-patrol';
+
+  /* ══ PAGE 1: SUMMARY — all events × all positions ══ */
+  const posThs = S.positions.map(p=>`<th>${p.lbl}</th>`).join('');
+  let sumRows = '';
+
+  let lastPart = '';
+  events.forEach(ev => {
+    /* part section separator row */
+    if(ev.type==='handoff' && ev.partName !== lastPart) {
+      lastPart = ev.partName;
+      sumRows += `<tr class="pr-section">
+        <td colspan="${S.positions.length+3}">${ev.partName} &nbsp;·&nbsp; ${ev.partRange}</td>
+      </tr>`;
+    }
+    const posCells = S.positions.map(pos=>`<td>${ev.guardMap[pos.id]||''}</td>`).join('');
+    sumRows += `<tr class="${rowCls(ev.type)}">
+      <td class="pr-time">${ev.time}</td>
+      <td class="${typeCls(ev.type)}">${ev.label}</td>
+      ${posCells}
+      <td class="pr-part">${ev.type!=='handoff'?ev.partName:''}</td>
+    </tr>`;
+  });
+
+  /* ══ GUARD PAGES ══ */
+  /* collect unique guard names in the order they first appear */
+  const seen = new Set();
+  const guardList = [];
+  S.parts.forEach(part => {
+    S.positions.forEach(pos => {
+      const n = part.assigns[pos.id];
+      if(n && !seen.has(n)) { seen.add(n); guardList.push({name:n,posLbl:pos.lbl}); }
+    });
+  });
+
+  let guardPages = '';
+  guardList.forEach(g => {
+    let rows = '';
+    let lastP = '';
+    events.forEach(ev => {
+      /* does this event involve this guard? */
+      const isGuard = (ev.type==='handoff'||ev.type==='break')
+        ? Object.values(ev.guardMap).includes(g.name)
+        : Object.values(ev.guardMap).includes(g.name); /* patrols: show if guard is in that part */
+
+      if(!isGuard && ev.type==='patrol') {
+        /* show patrol only if guard is assigned to this part */
+        const partGuards = Object.values(ev.guardMap);
+        if(!partGuards.includes(g.name)) return;
+      } else if(!isGuard) return;
+
+      if(ev.partName !== lastP) {
+        lastP = ev.partName;
+        rows += `<tr class="pr-section">
+          <td colspan="3">${ev.partName} &nbsp;·&nbsp; ${ev.partRange}</td>
+        </tr>`;
+      }
+      rows += `<tr class="${rowCls(ev.type)}">
+        <td class="pr-time">${ev.time}</td>
+        <td class="${typeCls(ev.type)}">${ev.label}</td>
+        <td class="pr-part">${ev.type==='handoff'?'כניסה לתפקיד':ev.type==='break'?'הפסקה':ev.partName}</td>
+      </tr>`;
+    });
+    if(!rows) return;
+
+    guardPages += `<div class="print-page">
+      <div class="print-header">
+        <div>
+          <div class="print-title">${g.name}</div>
+          <div class="print-sub">${sn}</div>
+        </div>
+        <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
+      </div>
+      <table class="print-table">
+        <thead><tr>
+          <th style="width:60px">שעה</th>
+          <th>משימה</th>
+          <th style="width:100px">תקופה</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="print-footer">${g.name} · ${sn} · ${date} · רמ"ש: ${mgr}</div>
+    </div>`;
+  });
+
+  /* ── inject & print ── */
+  const posCols = `<th style="width:60px">שעה</th><th style="width:100px">סוג</th>${posThs}<th style="width:80px">חלק</th>`;
+  const area = document.getElementById('print-area');
+  area.innerHTML = `
+  <div class="print-page">
+    <div class="print-header">
+      <div>
+        <div class="print-title">${sn} — לוח זמנים כללי</div>
+        <div class="print-sub">כל האירועים לפי סדר הזמנים</div>
+      </div>
+      <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
+    </div>
+    <table class="print-table">
+      <thead><tr>${posCols}</tr></thead>
+      <tbody>${sumRows}</tbody>
+    </table>
+    <div class="print-footer">הופק על-ידי עזר לרמ"ש · ${sn} · ${date}</div>
+  </div>
+  ${guardPages}`;
+
+  area.style.display = 'block';
+  document.querySelector('.topbar').style.display='none';
+  document.querySelector('.main').style.display='none';
+  window.print();
+  area.style.display='none';
+  area.innerHTML='';
+  document.querySelector('.topbar').style.display='';
+  document.querySelector('.main').style.display='';
+  toast('🖨️ PDF נשלח להדפסה');
+}
+
+/* ══ EXCEL ══ */
+function exportExcel() {
+  const date=document.getElementById('f-date').value||'ללא';
+  const mgr=document.getElementById('f-mgr').value||'';
+  const rows=[[`עזר לרמ"ש — ${S.shiftName}`],[`תאריך: ${date}   רמ"ש: ${mgr}`],[]];
+  rows.push(['תקופה','שעה','סוג',...S.positions.map(p=>p.lbl),'הערה']);
+  S.parts.forEach(part => {
+    rows.push([part.name,part.start,'חילוף',...S.positions.map(pos=>part.assigns[pos.id]||''),'']);
+    if(part.brk) rows.push([part.name,part.brk,'הפסקה',...S.positions.map(()=>''),'']);
+    const mine = S.patrols.filter(pt=>{
+      if(!pt.time)return false;
+      const k=normKey(pt.time), sm=normKey(part.start);
+      const em_raw=t2m(part.end); let em=em_raw<=t2m(part.start)?em_raw+1440:em_raw;
+      return k>=sm&&k<em;
+    });
+    mine.forEach(pt=>rows.push([part.name,pt.time,pt.type,...S.positions.map(()=>''),pt.note]));
+  });
+  const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(rows);
   XLSX.utils.book_append_sheet(wb,ws,'שבצ"ק');
-  XLSX.writeFile(wb,`שבצק_${(date||'ללא').replace(/\//g,'-')}.xlsx`);
+  XLSX.writeFile(wb,`שבצק_${date.replace(/\//g,'-')}.xlsx`);
   toast('✅ הקובץ הורד');
 }
 
 /* ══ TOAST ══ */
-function toast(msg,dur=2400){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),dur);
-}
-
-/* ══ PDF EXPORT ══ */
-function exportPDF(){
-  const date = document.getElementById('f-date').value || '—';
-  const mgr  = document.getElementById('f-mgr').value  || '—';
-  const shiftName = document.getElementById('cfg-name').value || 'משמרת';
-
-  // ── collect all events per guard ──
-  // guard key = position label → worker name (from assigns)
-  // events: { time, label, type:'patrol'|'handoff'|'break', period, patrolType, note }
-
-  const guardEvents = {}; // guardName → []
-  const ensureGuard = name => { if(!guardEvents[name]) guardEvents[name]=[]; };
-
-  S.periods.forEach((p, pi) => {
-    const nextP = S.periods[pi+1];
-
-    // worker names for this period
-    const workers = S.positions.map(pos => ({
-      pos: pos.lbl,
-      name: (p.assigns[pos.id]||'').trim() || pos.lbl
-    }));
-
-    // ── HANDOFF event: start of period ──
-    if(p.start){
-      workers.forEach(w => {
-        ensureGuard(w.name);
-        guardEvents[w.name].push({
-          time: p.start,
-          label: `כניסה לתפקיד — ${p.name}`,
-          type: 'handoff',
-          period: p.name,
-          sort: t2m(p.start) + (p.start < '06:00' && pi > 0 ? 1440 : 0)
-        });
-      });
-    }
-
-    // ── BREAK event ──
-    if(p.brk){
-      workers.forEach(w => {
-        ensureGuard(w.name);
-        guardEvents[w.name].push({
-          time: p.brk,
-          label: `הפסקה`,
-          type: 'break',
-          period: p.name,
-          sort: t2m(p.brk) + (p.brk < p.start && p.brk < '12:00' ? 1440 : 0)
-        });
-      });
-    }
-
-    // ── PATROL events ──
-    p.patrols.forEach((pt, ti) => {
-      if(!pt.time) return;
-      const typeIcon = pt.type === 'רכוב' ? '🚗 ' : pt.type === 'קבוע' ? '📍 ' : '🚶 ';
-      const gapStr   = pt.gap ? ` · ${pt.gap}′` : '';
-      workers.forEach(w => {
-        ensureGuard(w.name);
-        guardEvents[w.name].push({
-          time: pt.time,
-          label: `סיור ${ti+1} — ${pt.type}${gapStr}${pt.note ? ' · '+pt.note : ''}`,
-          type: 'patrol',
-          patrolType: pt.type,
-          period: p.name,
-          sort: t2m(pt.time) + (pt.time < p.start && pt.time < '12:00' ? 1440 : 0)
-        });
-      });
-    });
-
-    // ── HANDOFF OUT: end of period (= start of next) ──
-    if(p.end && nextP){
-      workers.forEach(w => {
-        ensureGuard(w.name);
-        guardEvents[w.name].push({
-          time: p.end,
-          label: `יציאה מתפקיד — ${p.name}`,
-          type: 'handoff',
-          period: p.name,
-          sort: t2m(p.end) + (p.end < p.start && p.end < '12:00' ? 1440 : 0)
-        });
-      });
-    }
-  });
-
-  // ── sort each guard's events by sort key ──
-  Object.values(guardEvents).forEach(ev => ev.sort((a,b)=>a.sort-b.sort));
-
-  // ── build HTML ──
-  const guardNames = Object.keys(guardEvents);
-
-  // page 1: summary — all guards timeline
-  let summaryRows = '';
-  // collect all unique times
-  const allTimes = [...new Set(
-    Object.values(guardEvents).flat().map(e=>e.time)
-  )].sort((a,b)=> {
-    let am=t2m(a), bm=t2m(b);
-    if(am<360) am+=1440; if(bm<360) bm+=1440;
-    return am-bm;
-  });
-
-  allTimes.forEach(time => {
-    guardNames.forEach(gn => {
-      const evs = guardEvents[gn].filter(e=>e.time===time);
-      evs.forEach(ev => {
-        const cls = ev.type==='handoff' ? 'pdf-type-handoff' : ev.type==='break' ? 'pdf-type-break' : 'pdf-type-patrol';
-        summaryRows += `<tr>
-          <td style="font-family:monospace;font-weight:600">${ev.time}</td>
-          <td>${gn}</td>
-          <td class="${cls}">${ev.label}</td>
-          <td style="color:#8591A6;font-size:8pt">${ev.period}</td>
-        </tr>`;
-      });
-    });
-  });
-
-  // individual guard pages
-  let guardPages = '';
-  guardNames.forEach(gn => {
-    const evs = guardEvents[gn];
-    if(!evs.length) return;
-    const rows = evs.map((ev,i) => {
-      const cls = ev.type==='handoff' ? 'pdf-type-handoff' : ev.type==='break' ? 'pdf-type-break' : 'pdf-type-patrol';
-      return `<tr>
-        <td style="font-family:monospace;font-weight:600;text-align:center">${ev.time}</td>
-        <td class="${cls}">${ev.label}</td>
-        <td style="color:#8591A6;font-size:8pt">${ev.period}</td>
-      </tr>`;
-    }).join('');
-
-    guardPages += `
-    <div class="pdf-page">
-      <div class="pdf-header">
-        <div>
-          <div class="pdf-title">גיליון שירות — ${gn}</div>
-          <div style="font-size:9pt;color:#4A5368;margin-top:3px">${shiftName}</div>
-        </div>
-        <div class="pdf-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
-      </div>
-      <div class="pdf-guard-name">${gn}</div>
-      <table class="pdf-guard-table">
-        <thead><tr>
-          <th style="width:70px">שעה</th>
-          <th>פעולה</th>
-          <th style="width:90px">תקופה</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <div class="pdf-badge-foot">הופק על-ידי עזר לרמ"ש · ${shiftName} · ${date}</div>
-    </div>`;
-  });
-
-  const html = `
-  <div class="pdf-page">
-    <div class="pdf-header">
-      <div class="pdf-title">סיכום משמרת — ${shiftName}</div>
-      <div class="pdf-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
-    </div>
-    <table class="pdf-summary-table">
-      <thead><tr>
-        <th style="width:65px">שעה</th>
-        <th style="width:110px">שם מאבטח</th>
-        <th>פעולה</th>
-        <th style="width:90px">תקופה</th>
-      </tr></thead>
-      <tbody>${summaryRows}</tbody>
-    </table>
-    <div class="pdf-badge-foot">עמוד סיכום · ${shiftName} · ${date} · רמ"ש: ${mgr}</div>
-  </div>
-  ${guardPages}`;
-
-  const container = document.getElementById('pdf-print-view');
-  container.innerHTML = html;
-  container.style.display = 'block';
-
-  // hide app during print
-  document.querySelector('.app').style.display='none';
-  document.querySelector('.bnav') && (document.querySelector('.bnav').style.display='none');
-
-  window.print();
-
-  // restore
-  container.style.display='none';
-  container.innerHTML='';
-  document.querySelector('.app').style.display='flex';
-  document.querySelector('.bnav') && (document.querySelector('.bnav').style.display='flex');
-  toast('🖨️ PDF נשלח להדפסה');
+function toast(msg,dur=2400) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),dur);
 }
 
 /* ══ INIT ══ */
-function init(){
-  loadShift('night');
-  renderPositions();
-  renderPeriods();
-  renderTemplateCards();
-
-  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-
-  document.querySelectorAll('.shift-btn').forEach(b=>b.addEventListener('click',()=>{
-    document.querySelectorAll('.shift-btn').forEach(x=>x.classList.remove('active'));
+function init() {
+  /* shift type */
+  document.querySelectorAll('.stype-btn').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.stype-btn').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
-    loadShift(b.dataset.type);
-    document.querySelector('.split-btn[data-n="3"]').classList.add('active');
-    renderPeriods();
+    const c=SHIFT_CFG[b.dataset.type];
+    S.shiftType=b.dataset.type; S.shiftName=c.name; S.shiftStart=c.start; S.shiftEnd=c.end;
+    document.getElementById('cfg-start').value=c.start;
+    document.getElementById('cfg-end').value=c.end;
+    document.getElementById('cfg-name').value=c.name;
+    S.patrols=[];
+    buildParts(S.splitN); renderTable(); renderSplitHint(S.splitN);
   }));
 
+  /* hours */
+  ['cfg-start','cfg-end'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
+    S.shiftStart=document.getElementById('cfg-start').value;
+    S.shiftEnd=document.getElementById('cfg-end').value;
+    buildParts(S.splitN); renderTable(); renderSplitHint(S.splitN);
+  }));
+  document.getElementById('cfg-name').addEventListener('change',e=>{S.shiftName=e.target.value;});
+
+  /* split */
   document.querySelectorAll('.split-btn').forEach(b=>b.addEventListener('click',()=>{
     document.querySelectorAll('.split-btn').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
-    splitPeriods(parseInt(b.dataset.n));
+    const n=parseInt(b.dataset.n);
+    buildParts(n); renderTable(); renderSplitHint(n);
   }));
 
-  ['cfg-start','cfg-end'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
-    const a=document.querySelector('.split-btn.active');
-    updateSplitHint(a?parseInt(a.dataset.n):3);
-  }));
-
+  /* add position */
   document.getElementById('add-pos-btn').addEventListener('click',()=>{
-    S.positions.push({id:S.posId++,lbl:`עמדה ${S.posId-1}`});
-    renderPositions();renderPeriods();
-  });
-  document.getElementById('add-period-btn').addEventListener('click',()=>{
-    S.periods.push(mkPer(`תקופה ${S.periods.length+1}`,'','',S.periods.length));
-    renderPeriods();
-    setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),80);
+    S.positions.push({id:uid(),lbl:`עמדה ${S.positions.length+1}`});
+    renderPositions(); renderTable();
   });
 
-  document.getElementById('btn-edit-templates').addEventListener('click',()=>{
-    openTemplateEditor(S.selectedTemplate);
-  });
-  document.getElementById('modal-save-btn').addEventListener('click',saveTemplateEdit);
+  /* templates */
+  const sel=document.getElementById('tmpl-select');
+  sel.innerHTML=TEMPLATES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+  document.getElementById('btn-apply-tmpl').addEventListener('click',()=>applyTemplate(sel.value));
 
+  /* actions */
   document.getElementById('btn-excel').addEventListener('click',exportExcel);
-  document.getElementById('btn-pdf').addEventListener('click',()=>exportPDF());
+  document.getElementById('btn-pdf').addEventListener('click',exportPDF);
   document.getElementById('btn-reset').addEventListener('click',()=>{
     if(!confirm('לאפס הכל?'))return;
     document.getElementById('f-date').value='';
     document.getElementById('f-mgr').value='';
-    S.shiftType='night';loadShift('night');renderPeriods();document.querySelectorAll('.split-btn').forEach(x=>x.classList.remove('active'));document.querySelector('.split-btn[data-n="3"]').classList.add('active');toast('🔄 אופס');
+    S.patrols=[];
+    S.shiftType='night'; S.shiftName='משמרת לילה'; S.shiftStart='21:30'; S.shiftEnd='06:10';
+    document.getElementById('cfg-start').value='21:30';
+    document.getElementById('cfg-end').value='06:10';
+    document.getElementById('cfg-name').value='משמרת לילה';
+    document.querySelectorAll('.stype-btn').forEach(x=>x.classList.remove('active'));
+    document.querySelector('.stype-btn[data-type="night"]').classList.add('active');
+    document.querySelectorAll('.split-btn').forEach(x=>x.classList.remove('active'));
+    document.querySelector('.split-btn[data-n="4"]').classList.add('active');
+    buildParts(4); renderTable(); renderSplitHint(4);
+    toast('🔄 אופס');
   });
+
+  buildParts(4); renderPositions(); renderTable(); renderSplitHint(4);
 }
 
 init();
