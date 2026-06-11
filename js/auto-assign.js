@@ -3,84 +3,110 @@
    ══════════════════════════════════ */
 
 function openAutoAssign() {
-  const modal    = document.getElementById('auto-assign-modal');
+  const modal     = document.getElementById('auto-assign-modal');
   const inputsDiv = document.getElementById('auto-guard-inputs');
-  const hint     = document.getElementById('auto-hint');
+  const hint      = document.getElementById('auto-hint');
+
+
+
+  // שלוף שמות קיימים אם כבר מולאו
+  const pos0 = S.positions[0], pos1 = S.positions[1];
+  const existingA = pos0 ? S.parts.map(p => p.assigns[pos0.id]||'').find(Boolean)||'' : '';
+  const existingB = pos1 ? S.parts.map(p => p.assigns[pos1.id]||'').find(Boolean)||'' : '';
 
   inputsDiv.innerHTML = `
-    <div class="auto-quick-section">
-      <div class="auto-quick-label">הזן מאבטח לכל עמדה — החלוקה תיעשה לסירוגין לפי חלקי משמרת</div>
-      <div class="auto-quick-grid">
-        ${S.positions.map(pos => {
-          const existing = S.parts.map(p => p.assigns[pos.id]||'').filter(Boolean);
-          const defaultVal = existing.length ? existing[0] : '';
-          return `<div class="auto-quick-row">
-            <div class="auto-pos-badge">${pos.lbl}</div>
-            <input type="text" class="auto-input auto-quick-input"
-              id="aq-${pos.id}" value="${defaultVal}" placeholder="שם מאבטח...">
-          </div>`;
-        }).join('')}
+    <div class="auto-guards-grid">
+      <div class="auto-guard-card auto-guard-a">
+        <div class="auto-guard-card-header">
+          <span class="auto-guard-badge badge-a">מאבטח א׳</span>
+        </div>
+        <input type="text" class="auto-input auto-quick-input"
+          id="aq-guard-a" value="${existingA}" placeholder="שם המאבטח הראשון...">
       </div>
-      <div class="auto-assign-preview" id="auto-preview"></div>
-    </div>`;
+      <div class="auto-guard-card auto-guard-b">
+        <div class="auto-guard-card-header">
+          <span class="auto-guard-badge badge-b">מאבטח ב׳</span>
+        </div>
+        <input type="text" class="auto-input auto-quick-input"
+          id="aq-guard-b" value="${existingB}" placeholder="שם המאבטח השני...">
+      </div>
+    </div>
+    <div class="auto-assign-preview" id="auto-preview"></div>`;
 
   inputsDiv.querySelectorAll('.auto-quick-input').forEach(inp => {
     inp.addEventListener('input', updateAutoPreview);
   });
 
-  hint.innerHTML = `<span class="hint-icon">💡</span> ${S.parts.length} חלקים · הסיורים ישויכו אוטומטית לפי החלק שבו הם נמצאים`;
+  hint.innerHTML = `<span class="hint-icon">💡</span> בכל חלק המאבטחים מתחלפים בין העמדות`;
   updateAutoPreview();
   modal.style.display = 'flex';
 }
 
-function getAutoNames() {
-  return S.positions.map(pos => {
-    const el = document.getElementById(`aq-${pos.id}`);
-    return el ? el.value.trim() : '';
-  });
+function getAutoGuards() {
+  const elA = document.getElementById('aq-guard-a');
+  const elB = document.getElementById('aq-guard-b');
+  return {
+    nameA: elA ? elA.value.trim() : '',
+    nameB: elB ? elB.value.trim() : '',
+  };
 }
 
 function updateAutoPreview() {
-  const names   = getAutoNames();
+  const { nameA, nameB } = getAutoGuards();
   const preview = document.getElementById('auto-preview');
   if(!preview) return;
 
-  const filled = names.filter(Boolean);
-  if(!filled.length) { preview.innerHTML = ''; return; }
+  if(!nameA && !nameB) { preview.innerHTML = ''; return; }
 
-  const rows = S.parts.map((part) => {
-    const cells = S.positions.map((pos, posIdx) =>
-      `<td>${names[posIdx] || '—'}</td>`
-    ).join('');
+  const posThs = S.positions.map(p => `<th>${p.lbl}</th>`).join('');
+
+  const rows = S.parts.map((part, pi) => {
+    // חלק זוגי (0,2,4): עמדה ראשונה=א', שנייה=ב'
+    // חלק אי-זוגי (1,3,5): עמדה ראשונה=ב', שנייה=א'
+    const posCells = S.positions.map((pos, posIdx) => {
+      const isA = (pi + posIdx) % 2 === 0;
+      const name = isA ? (nameA || '—') : (nameB || '—');
+      return `<td class="${isA ? 'prev-name-a' : 'prev-name-b'}">${name}</td>`;
+    }).join('');
+
     return `<tr>
       <td class="prev-part">${part.name}</td>
       <td class="prev-time">${part.start}–${part.end}</td>
-      ${cells}
+      ${posCells}
     </tr>`;
   }).join('');
 
-  const posThs = S.positions.map(pos => `<th>${pos.lbl}</th>`).join('');
   preview.innerHTML = `
-    <div class="prev-title">תצוגה מקדימה של השיבוץ:</div>
+    <div class="prev-title">תצוגה מקדימה:</div>
     <table class="prev-table">
       <thead><tr><th>חלק</th><th>שעות</th>${posThs}</tr></thead>
       <tbody>${rows}</tbody>
-    </table>`;
+    </table>
+    <div class="prev-legend">
+      <span class="legend-a">■ ${nameA || 'מאבטח א׳'}</span>
+      <span class="legend-b">■ ${nameB || 'מאבטח ב׳'}</span>
+    </div>`;
 }
 
 function applyAutoAssign() {
-  const names = getAutoNames();
+  const { nameA, nameB } = getAutoGuards();
 
-  S.positions.forEach((pos, posIdx) => {
-    const name = names[posIdx] || '';
-    S.parts.forEach(part => {
+  if(!nameA && !nameB) {
+    toast('⚠️ יש להזין לפחות שם מאבטח אחד');
+    return;
+  }
+
+  S.parts.forEach((part, pi) => {
+    S.positions.forEach((pos, posIdx) => {
+      const isA = (pi + posIdx) % 2 === 0;
+      const name = isA ? nameA : nameB;
       if(name) part.assigns[pos.id] = name;
     });
   });
 
   closeAutoModal();
   renderTable();
-  toast(`✅ שובצו ${names.filter(Boolean).length} מאבטחים לכל חלקי המשמרת`);
+  toast(`✅ שובצו: ${[nameA, nameB].filter(Boolean).join(' ו')} — חילוף בין עמדות`);
 }
 
 function closeAutoModal() {

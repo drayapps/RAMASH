@@ -1,79 +1,161 @@
-/* ══════════════════════════════════
-   print.css — הדפסה ו-PDF
-   ══════════════════════════════════ */
-
 @media print {
-  /* הסתרת כל ממשק המשתמש */
-  body *, .topbar, .main, #card-config, #card-positions, #card-table,
-  .tg-row, .topbar-actions, button { display: none !important; }
 
-  /* הצגת אזור ההדפסה בלבד */
-  #print-area, #print-area * { display: block !important; }
-  #print-area table, #print-area table * { display: table !important; }
-  #print-area tr   { display: table-row !important; }
-  #print-area th, #print-area td { display: table-cell !important; }
+  body > *, .topbar, .main, #card-config, #card-positions,
+  #card-table, .tg-row, .topbar-actions, button { display: none !important; }
 
-  @page { size: A4 portrait; margin: 0; }
+  #print-area            { display: block !important; }
+  #print-area *          { display: block !important; }
+  #print-area table,
+  #print-area table *    { display: table !important; }
+  #print-area thead      { display: table-header-group !important; }
+  #print-area tbody      { display: table-row-group !important; }
+  #print-area tr         { display: table-row !important; }
+  #print-area th,
+  #print-area td         { display: table-cell !important; }
+
+  @page               { size: A4 landscape; margin: 0; }
+  @page portrait-page { size: A4 portrait;  margin: 0; }
+
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 
   body {
-    background: #fff !important; color: #000 !important;
-    padding: 0 !important; margin: 0 !important; direction: rtl !important;
+    background: #fff !important; color: #1a1a2e !important;
+    margin: 0 !important; padding: 0 !important;
+    direction: rtl !important;
+    font-family: 'Heebo', 'Arial Hebrew', Arial, sans-serif !important;
+    font-size: 8pt; line-height: 1.3;
   }
 
   .print-page {
     page-break-after: always; page-break-inside: avoid;
-    width: 210mm; height: 297mm; padding: 12mm 15mm;
-    box-sizing: border-box; background: #fff !important; position: relative;
+    width: 297mm; min-height: 210mm;
+    padding: 6mm 9mm 12mm 9mm;
+    background: #fff !important; position: relative; direction: rtl;
   }
 
+  .print-page.portrait-page {
+    page: portrait-page;
+    width: 210mm; min-height: 297mm;
+    padding: 7mm 10mm 13mm 10mm;
+  }
+
+  /* ── כותרת ── */
   .print-header {
-    background: #1B2A3B !important;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    color: #fff !important; display: flex !important;
+    display: flex !important; flex-direction: row !important;
+    align-items: stretch; margin-bottom: 2mm;
+    border-radius: 4px; overflow: hidden; border: 1.5px solid #1B2A3B;
+  }
+
+  .print-header::before {
+    content: ''; display: block !important;
+    width: 7px; background: #3B82F6 !important; flex-shrink: 0;
+  }
+
+  .print-header-body {
+    background: #1B2A3B !important; color: #fff !important; flex: 1;
+    display: flex !important; flex-direction: row !important;
     justify-content: space-between; align-items: center;
-    padding: 14px 20px; border-radius: 6px; margin-bottom: 20px;
+    padding: 5px 12px; direction: rtl;
   }
-  .print-title { font-size: 16pt; font-weight: 700; color: #fff !important; }
-  .print-sub   { font-size: 9pt; color: rgba(255,255,255,0.8) !important; margin-top: 2px; }
-  .print-meta  { font-size: 9pt; color: rgba(255,255,255,0.9) !important; text-align: left; line-height: 1.5; }
 
-  /* ── Print table ── */
+  .print-title { font-size: 10pt; font-weight: 700; color: #fff !important; line-height: 1.25; }
+  .print-sub   { font-size: 7pt;  font-weight: 400; color: #93C5FD !important; margin-top: 0; line-height: 1.25; }
+
+  .print-meta {
+    font-size: 7pt; font-weight: 400; color: #CBD5E1 !important;
+    text-align: left; direction: ltr; line-height: 1.7;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    padding-right: 10px; margin-right: 10px; white-space: nowrap;
+  }
+
+  /* ── מקרא בתוך ה-header ── */
+  .print-legend-inline {
+    display: flex !important; flex-direction: row !important;
+    gap: 8px; align-items: center; font-size: 6.5pt;
+    color: rgba(255,255,255,0.8) !important;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    border-left:  1px solid rgba(255,255,255,0.15);
+    padding: 0 10px; margin: 0 6px; flex-shrink: 0;
+  }
+
+  .print-legend-inline span { color: rgba(255,255,255,0.8) !important; font-size: 6.5pt; }
+
+  .print-legend-dot {
+    display: inline-block !important;
+    width: 8px; height: 8px; border-radius: 2px;
+    flex-shrink: 0; vertical-align: middle;
+  }
+  .dot-handoff { background: #DBEAFE !important; border-right: 3px solid #3B82F6 !important; }
+  .dot-break   { background: #FEF3C7 !important; border-right: 3px solid #F59E0B !important; }
+  .dot-patrol  { background: #F1F5F9 !important; border-right: 3px solid #94A3B8 !important; }
+
+  /* ── טבלה ── */
   .print-table {
-    width: 100%; border-collapse: collapse; font-size: 10pt;
-    direction: rtl; border: 1.5px solid #1B2A3B; margin-bottom: 20px; table-layout: fixed;
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    direction: rtl; border: 1.5px solid #1E3A5F;
+    margin-bottom: 8mm; font-size: 7.5pt; line-height: 1.3;
   }
-  .print-table th {
-    background: #243447 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    color: #fff !important; font-size: 9pt; font-weight: 700; padding: 8px 10px;
-    text-align: right; border: 1px solid #1B2A3B; overflow: hidden; white-space: nowrap;
+
+  .print-table thead th {
+    background: #1E3A5F !important; color: #E2E8F0 !important;
+    font-size: 7pt; font-weight: 600; letter-spacing: 0.02em;
+    padding: 4px 5px; text-align: center;
+    border-left: 1px solid #2D5A8E; border-bottom: 2px solid #0F2340;
+    white-space: nowrap; overflow: hidden;
   }
+
   .print-table td {
-    padding: 8px 10px; border: 1px solid #C8CDD5; vertical-align: middle;
-    color: #000 !important; text-align: right; word-break: break-word; overflow-wrap: break-word;
+    padding: 4px 5px; border: 1px solid #DDE3EE;
+    vertical-align: middle; color: #1a1a2e !important;
+    text-align: center; overflow: hidden;
+    word-break: keep-all; overflow-wrap: anywhere;
   }
-  .print-table td.pr-time { text-align: center; font-family: monospace; font-weight: 700; font-size: 10pt; white-space: nowrap; }
-  .print-table td.pr-part { text-align: center; font-size: 9pt; color: #4A5570 !important; }
 
-  .print-table tr.pr-handoff { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .print-table tr.pr-break   { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .print-table tr.pr-patrol  { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .print-table tr.pr-section { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-table td.pr-time {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt; font-weight: 700; color: #0F2340 !important;
+    text-align: center !important; white-space: nowrap;
+    background: #EEF2FA !important; border-left: 2px solid #2D5A8E;
+    border-right: 4px solid transparent !important; padding: 4px;
+  }
 
-  .print-table tr.pr-handoff td { background: #E8F1FB !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .print-table tr.pr-break td   { background: #FEF2DC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .print-table tr.pr-patrol td  { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-table td.pr-type-handoff,
+  .print-table td.pr-type-break,
+  .print-table td.pr-type-patrol {
+    text-align: right !important; padding-right: 7px;
+    font-size: 7.5pt; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .print-table td.pr-type-handoff { color: #1D4ED8 !important; font-weight: 600; }
+  .print-table td.pr-type-break   { color: #92400E !important; font-weight: 600; }
+  .print-table td.pr-type-patrol  { color: #374151 !important; }
+
+  .print-table td.pr-pos   { text-align: center !important; font-weight: 600; font-size: 7.5pt; color: #1a1a2e !important; white-space: nowrap; }
+  .print-table td.pr-part  { text-align: center !important; font-size: 7pt; color: #64748B !important; white-space: nowrap; background: #F8FAFC !important; }
+
+  /* ── צבעי שורות ── */
+  .print-table tr.pr-handoff td         { background: #EFF6FF !important; }
+  .print-table tr.pr-handoff td.pr-time { background: #DBEAFE !important; border-right: 4px solid #3B82F6 !important; }
+
+  .print-table tr.pr-break td           { background: #FFFBEB !important; }
+  .print-table tr.pr-break td.pr-time   { background: #FEF3C7 !important; border-right: 4px solid #F59E0B !important; }
+
+  .print-table tr.pr-patrol td          { background: #FAFBFC !important; }
+  .print-table tr.pr-patrol td.pr-time  { background: #EEF2FA !important; border-right: 4px solid #94A3B8 !important; }
+
   .print-table tr.pr-section td {
-    background: #1B2A3B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    color: #fff !important; font-weight: bold; text-align: center; padding: 6px 10px;
+    background: #2D3F55 !important; color: #E2E8F0 !important;
+    font-weight: 600; font-size: 7pt; text-align: right !important;
+    padding: 3px 8px; border-top: 2px solid #1E3A5F;
+    border-bottom: 1px solid #3D5270; white-space: nowrap;
   }
 
-  .print-table td.pr-type-handoff { color: #1A5FAD !important; font-weight: 600; }
-  .print-table td.pr-type-break   { color: #8A5200 !important; font-weight: 600; }
-  .print-table td.pr-type-patrol  { color: #1A1F2E !important; }
-
+  /* ── footer ── */
   .print-footer {
-    position: absolute; bottom: 12mm; left: 15mm; right: 15mm;
-    font-size: 8pt; color: #7A8899; text-align: center;
-    border-top: 1px solid #DDE2EA; padding-top: 8px;
+    position: absolute; bottom: 7mm; left: 9mm; right: 9mm;
+    font-size: 7pt; color: #94A3B8; text-align: center;
+    border-top: 1px solid #E2E8F0; padding-top: 4px; direction: rtl;
   }
 }

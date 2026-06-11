@@ -9,8 +9,8 @@ const fmtDur = m => `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} שע'`;
 
 /* ── SHIFT DEFAULTS ── */
 const SHIFT_CFG = {
-  morning: { name:'משמרת בוקר',   start:'07:00', end:'15:00' },
-  noon:    { name:'משמרת צהריים', start:'15:00', end:'23:00' },
+  morning: { name:'משמרת בוקר',   start:'05:50', end:'14:30' },
+  noon:    { name:'משמרת צהריים', start:'14:10', end:'21:50' },
   night:   { name:'משמרת לילה',   start:'21:30', end:'06:10' },
 };
 
