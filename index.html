@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -10,83 +9,81 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
-
 <body>
-  <header class="topbar">
-    <div class="topbar-brand">עזר <em>לרמ"ש</em></div>
-    <div class="topbar-fields">
-      <input type="text" id="f-date" placeholder="תאריך" inputmode="numeric" class="top-input">
-      <input type="text" id="f-mgr" placeholder='רמ"ש' class="top-input">
+<header class="topbar">
+  <div class="topbar-brand">עזר <em>לרמ"ש</em></div>
+  <div class="topbar-fields">
+    <input type="text" id="f-date" placeholder="תאריך" inputmode="numeric" class="top-input">
+    <input type="text" id="f-mgr"  placeholder='רמ"ש' class="top-input">
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-action btn-excel" id="btn-excel">📊 אקסל</button>
+    <button class="btn-action btn-pdf"   id="btn-pdf">🖨️ PDF</button>
+    <button class="btn-action btn-reset" id="btn-reset" title="איפוס">↺</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <section class="card" id="card-setup">
+    <div class="card-title">⚙️ הגדרת משמרת</div>
+    <div class="setup-grid">
+      <div class="field-group">
+        <label class="field-label">סוג משמרת</label>
+        <div class="shift-btns">
+          <button class="stype-btn" data-type="morning">🌅 בוקר</button>
+          <button class="stype-btn" data-type="noon">☀️ צהריים</button>
+          <button class="stype-btn active" data-type="night">🌙 לילה</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">שעות</label>
+        <div class="hours-row">
+          <input type="time" id="cfg-start" value="21:30">
+          <span class="sep">—</span>
+          <input type="time" id="cfg-end" value="06:10">
+          <input type="text" id="cfg-name" value="משמרת לילה" class="shift-name-inp" placeholder="שם המשמרת">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">חלוקת משמרת</label>
+        <div class="split-btns">
+          <button class="split-btn" data-n="3">3 חלקים</button>
+          <button class="split-btn active" data-n="4">4 חלקים</button>
+          <button class="split-btn" data-n="5">5 חלקים</button>
+        </div>
+        <div class="split-hint" id="split-hint"></div>
+      </div>
     </div>
-    <div class="topbar-actions">
-      <button class="btn-action btn-excel" id="btn-excel">📊 אקסל</button>
-      <button class="btn-action btn-pdf" id="btn-pdf">🖨️ PDF</button>
-      <button class="btn-action btn-reset" id="btn-reset" title="איפוס">↺</button>
+  </section>
+
+  <section class="card" id="card-positions">
+    <div class="card-title-row">
+      <div class="card-title">👥 עמדות</div>
+      <button class="btn-add" id="add-pos-btn">+ עמדה</button>
     </div>
-  </header>
+    <div id="positions-list"></div>
+  </section>
 
-  <main class="main">
-
-    <section class="card" id="card-setup">
-      <div class="card-title">⚙️ הגדרת משמרת</div>
-      <div class="setup-grid">
-        <div class="field-group">
-          <label class="field-label">סוג משמרת</label>
-          <div class="shift-btns">
-            <button class="stype-btn" data-type="morning">🌅 בוקר</button>
-            <button class="stype-btn" data-type="noon">☀️ צהריים</button>
-            <button class="stype-btn active" data-type="night">🌙 לילה</button>
-          </div>
-        </div>
-        <div class="field-group">
-          <label class="field-label">שעות</label>
-          <div class="hours-row">
-            <input type="time" id="cfg-start" value="21:30">
-            <span class="sep">—</span>
-            <input type="time" id="cfg-end" value="06:10">
-            <input type="text" id="cfg-name" value="משמרת לילה" class="shift-name-inp" placeholder="שם המשמרת">
-          </div>
-        </div>
-        <div class="field-group">
-          <label class="field-label">חלוקת משמרת</label>
-          <div class="split-btns">
-            <button class="split-btn" data-n="3">3 חלקים</button>
-            <button class="split-btn active" data-n="4">4 חלקים</button>
-            <button class="split-btn" data-n="5">5 חלקים</button>
-          </div>
-          <div class="split-hint" id="split-hint"></div>
-        </div>
+  <section class="card" id="card-table">
+    <div class="card-title-row">
+      <div class="card-title">📋 שבצ"ק</div>
+      <div class="patrol-template-row">
+        <label class="field-label" style="margin:0">תבנית סיורים:</label>
+        <select id="tmpl-select"></select>
+        <button class="btn-apply-tmpl" id="btn-apply-tmpl">החל</button>
       </div>
-    </section>
+    </div>
+    <div class="table-scroll">
+      <div id="table-head"></div>
+      <div id="table-body"></div>
+    </div>
+  </section>
 
-    <section class="card" id="card-positions">
-      <div class="card-title-row">
-        <div class="card-title">👥 עמדות</div>
-        <button class="btn-add" id="add-pos-btn">+ עמדה</button>
-      </div>
-      <div id="positions-list"></div>
-    </section>
+</main>
 
-    <section class="card" id="card-table">
-      <div class="card-title-row">
-        <div class="card-title">📋 שבצ"ק</div>
-        <div class="patrol-template-row">
-          <label class="field-label" style="margin:0">תבנית סיורים:</label>
-          <select id="tmpl-select"></select>
-          <button class="btn-apply-tmpl" id="btn-apply-tmpl">החל</button>
-        </div>
-      </div>
-      <div class="table-scroll">
-        <div id="table-head"></div>
-        <div id="table-body"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <div id="print-area" style="display:none"></div>
-  <div class="toast" id="toast"></div>
-  <script src="app.js"></script>
+<div id="print-area" style="display:none"></div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
 </body>
-
 </html>
