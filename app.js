@@ -246,7 +246,7 @@ function addPatrol(pi) {
 }
 function delPatrol(idx) { S.patrols.splice(idx,1); renderTable(); }
 
-/* ══ PDF EXPORT (לוח מרוכז + טבלאות משימה אישיות למאבטחי עמדה 20 במרכז) ══ */
+/* ══ PDF EXPORT (לוח מרוכז בעמוד 1 + לוח סיורים ומשימות למאבטחי עמדה 20 בעמודים הבאים) ══ */
 function exportPDF() {
   const date = document.getElementById('f-date').value||'—';
   const mgr  = document.getElementById('f-mgr').value||'—';
@@ -311,7 +311,7 @@ function exportPDF() {
     </tr>`;
   });
 
-  /* ── הסינון החדש: איתור ID של עמדה שמכילה "20" בשמה ── */
+  /* ── זיהוי ואיתור ID של עמדה שמכילה את המספר "20" ── */
   const targetPosObj = S.positions.find(p => p.lbl.includes('20'));
   const targetPosId = targetPosObj ? targetPosObj.id : null;
 
@@ -329,24 +329,24 @@ function exportPDF() {
     let rows = '';
     let lastP = '';
     events.forEach(ev => {
-      // בודקים אם המאבטח רשום ספציפית בתוך "עמדה 20" ברגע האירוע הנוכחי
+      // אבטחת סינון: מוודאים שהמאבטח הספציפי רשום בעמדה 20 ברגע הנוכחי
       const guardInPos20 = ev.guardMap[targetPosId];
-      if(guardInPos20 !== g.name) return; // מסננים ומדלגים על שאר העמדות
+      if(guardInPos20 !== g.name) return; 
 
       if(ev.partName !== lastP) {
         lastP = ev.partName;
         rows += `<tr class="pr-section">
-          <td colspan="4">${ev.partName} &nbsp;·&nbsp; ${ev.partRange} (שיבוץ: ${targetPosObj.lbl})</td>
+          <td colspan="4">${ev.partName} &nbsp;·&nbsp; ${ev.partRange} (מיקום: ${targetPosObj.lbl})</td>
         </tr>`;
       }
 
       let personalLabel = ev.label;
       if (ev.type === 'handoff') {
-        personalLabel = `כניסה לתפקיד ב${targetPosObj.lbl}`;
+        personalLabel = `עלייה לתפקיד ב${targetPosObj.lbl}`;
       } else if (ev.type === 'break') {
         personalLabel = `⏸️ יציאה להפסקה`;
       } else if (ev.type === 'patrol') {
-        personalLabel = `🛡️ סיור מתוך ${targetPosObj.lbl} (${ev.label})`;
+        personalLabel = `🛡️ ביצוע סיור מתוך ${targetPosObj.lbl} (${ev.label})`;
       }
 
       rows += `<tr class="${rowCls(ev.type)}">
@@ -358,10 +358,11 @@ function exportPDF() {
     });
     if(!rows) return;
 
+    /* דפי המאבטחים מכילים אך ורק את השם והזמנים של הסיורים והמשימות שלהם (ללא הטבלה הכללית) */
     guardPages += `<div class="print-page">
       <div class="print-header">
         <div>
-          <div class="print-title">לוח משימות אישי: ${g.name}</div>
+          <div class="print-title">לוח זמנים וסיורים אישי: ${g.name}</div>
           <div class="print-sub">${sn} — גזרת ${targetPosObj.lbl}</div>
         </div>
         <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
@@ -369,24 +370,26 @@ function exportPDF() {
       <table class="print-table">
         <thead><tr>
           <th style="width:80px">שעה</th>
-          <th>משימה / פעילות מתוכננת</th>
-          <th style="width:140px">מיקום פעיל</th>
+          <th>פירוט פעילות / סיור</th>
+          <th style="width:140px">עמדה מיועדת</th>
           <th style="width:120px">חלק משמרת</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <div class="print-footer">מאבטח: ${g.name} · ${sn} · ${date} · עזר לרמ"ש Dray_Apps</div>
+      <div class="print-footer">מאבטח: ${g.name} · ${targetPosObj.lbl} · עזר לרמ"ש Dray_Apps</div>
     </div>`;
   });
 
   const posCols = `<th style="width:80px">שעה</th><th style="width:160px">סוג פעילות</th>${posThs}<th style="width:120px">חלק משמרת</th>`;
   const area = document.getElementById('print-area');
+  
+  /* עמוד 1 מכיל את הטבלה הכללית המרוכזת בלבד, העמודים הבאים מכילים את המאבטחים */
   area.innerHTML = `
   <div class="print-page">
     <div class="print-header">
       <div>
         <div class="print-title">${sn} — לוח זמנים כללי ומרוכז</div>
-        <div class="print-sub">כל האירועים לפי סדר הזמנים</div>
+        <div class="print-sub">ריכוז כלל העמדות וחלוקת הכוחות</div>
       </div>
       <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
     </div>
