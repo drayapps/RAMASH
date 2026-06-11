@@ -1,6 +1,63 @@
 /* ══════════════════════════════════
-   עזר לרמ"ש · app.js (ניהול ורנדור)
+   עזר לרמ"ש · app.js (מעודכן ומתוקן)
    ══════════════════════════════════ */
+
+/* ── TIME UTILS ── */
+const t2m = t => { if(!t) return 0; const [h,m] = t.split(':').map(Number); return h*60+m; };
+const m2t = m => { const v=((m%1440)+1440)%1440; return `${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`; };
+const fmtDur = m => `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} שע'`;
+
+/* ── SHIFT DEFAULTS ── */
+const SHIFT_CFG = {
+  morning: { name:'משמרת בוקר',   start:'07:00', end:'15:00' },
+  noon:    { name:'משמרת צהריים', start:'15:00', end:'23:00' },
+  night:   { name:'משמרת לילה',   start:'21:30', end:'06:10' },
+};
+
+/* ── PATROL TYPES ── */
+const PTYPES = ['רגלי','רכוב','מעורב','קבוע'];
+
+function genFixed(start, end, gap) {
+  const list=[]; let cur=t2m(start), en=t2m(end);
+  if(en<=cur) en+=1440;
+  while(cur<=en) { list.push({time:m2t(cur), type:list.length%2===0?'רגלי':'רכוב'}); cur+=gap; }
+  return list;
+}
+
+function genMixedPattern(start, end, intervals) {
+  const list = [];
+  let cur = t2m(start), en = t2m(end);
+  if (en <= cur) en += 1440;
+  
+  let count = 0;
+  while (cur <= en) {
+    list.push({
+      time: m2t(cur), 
+      type: list.length % 2 === 0 ? 'רגלי' : 'רכוב'
+    });
+    const currentGap = intervals[count % intervals.length];
+    cur += currentGap;
+    count++;
+  }
+  return list;
+}
+
+const TEMPLATES = [
+  { id:'t1', name:'כל 25 דקות (מוגבר)',  fn:() => genFixed(S.shiftStart, S.shiftEnd, 25) },
+  { id:'t2', name:'כל 30 דקות (סטנדרט)', fn:() => genFixed(S.shiftStart, S.shiftEnd, 30) },
+  { id:'t3', name:'כל 35 דקות (רגיל)',    fn:() => genFixed(S.shiftStart, S.shiftEnd, 35) },
+  { id:'t4', name:'כל 45 דקות (רגוע)',    fn:() => genFixed(S.shiftStart, S.shiftEnd, 45) },
+  { id:'t6', name:'משתנה – מעורב (25, 30, 40 דק\')', fn:() => genMixedPattern(S.shiftStart, S.shiftEnd, [25, 30, 40]) },
+  { id:'t5', name:'משתנה – לילה',
+    fn:() => [
+      {time:'23:30',type:'רגלי'},{time:'00:05',type:'רכוב'},{time:'00:25',type:'רגלי'},
+      {time:'01:00',type:'רכוב'},{time:'01:23',type:'רגלי'},{time:'02:00',type:'רכוב'},
+      {time:'02:40',type:'רגלי'},{time:'03:05',type:'רכוב'},{time:'03:35',type:'רגלי'},
+      {time:'04:00',type:'רכוב'},{time:'04:20',type:'רגלי'},{time:'04:55',type:'רכוב'},
+      {time:'05:30',type:'רגלי'},{time:'06:00',type:'רגלי'},
+    ]
+  },
+];
 
 /* ── STATE ── */
 let S = {
@@ -188,6 +245,169 @@ function addPatrol(pi) {
   renderTable();
 }
 function delPatrol(idx) { S.patrols.splice(idx,1); renderTable(); }
+
+/* ══ PDF EXPORT (לוח מרוכז + טבלאות משימה אישיות למאבטחים במרכז) ══ */
+function exportPDF() {
+  const date = document.getElementById('f-date').value||'—';
+  const mgr  = document.getElementById('f-mgr').value||'—';
+  const sn   = S.shiftName;
+
+  const events = [];
+  S.parts.forEach(part => {
+    events.push({
+      key: normKey(part.start),
+      time: part.start,
+      type: 'handoff',
+      label: 'חילוף משמרת',
+      partName: part.name,
+      partRange: `${part.start}–${part.end}`,
+      guardMap: Object.fromEntries(S.positions.map(pos=>[pos.id, part.assigns[pos.id]||''])),
+    });
+    if(part.brk) events.push({
+      key: normKey(part.brk),
+      time: part.brk,
+      type: 'break',
+      label: 'הפסקה',
+      partName: part.name,
+      partRange: `${part.start}–${part.end}`,
+      guardMap: Object.fromEntries(S.positions.map(pos=>[pos.id, part.assigns[pos.id]||''])),
+    });
+  });
+  S.patrols.forEach(pt => {
+    if(!pt.time) return;
+    const part = findPart(pt.time);
+    events.push({
+      key: normKey(pt.time),
+      time: pt.time,
+      type: 'patrol',
+      label: `סיור ${pt.type}${pt.note?' — '+pt.note:''}`,
+      partName: part?part.name:'',
+      partRange: part?`${part.start}–${part.end}`:'',
+      guardMap: part ? Object.fromEntries(S.positions.map(pos=>[pos.id, part.assigns[pos.id]||''])) : {},
+    });
+  });
+  events.sort((a,b)=>a.key-b.key);
+
+  const rowCls  = t => t==='handoff'?'pr-handoff':t==='break'?'pr-break':'pr-patrol';
+  const typeCls = t => t==='handoff'?'pr-type-handoff':t==='break'?'pr-type-break':'pr-type-patrol';
+
+  const posThs = S.positions.map(p=>`<th>${p.lbl}</th>`).join('');
+  let sumRows = '';
+  let lastPart = '';
+  
+  events.forEach(ev => {
+    if(ev.type==='handoff' && ev.partName !== lastPart) {
+      lastPart = ev.partName;
+      sumRows += `<tr class="pr-section">
+        <td colspan="${S.positions.length+3}">${ev.partName} &nbsp;·&nbsp; ${ev.partRange}</td>
+      </tr>`;
+    }
+    const posCells = S.positions.map(pos=>`<td>${ev.guardMap[pos.id]||'—'}</td>`).join('');
+    sumRows += `<tr class="${rowCls(ev.type)}">
+      <td class="pr-time">${ev.time}</td>
+      <td class="${typeCls(ev.type)}">${ev.label}</td>
+      ${posCells}
+      <td class="pr-part">${ev.type!=='handoff'?ev.partName:''}</td>
+    </tr>`;
+  });
+
+  const seen = new Set();
+  const guardList = [];
+  S.parts.forEach(part => {
+    S.positions.forEach(pos => {
+      const n = part.assigns[pos.id];
+      if(n && !seen.has(n)) { seen.add(n); guardList.push({name:n}); }
+    });
+  });
+
+  let guardPages = '';
+  guardList.forEach(g => {
+    let rows = '';
+    let lastP = '';
+    events.forEach(ev => {
+      const currentPosId = Object.keys(ev.guardMap).find(k => ev.guardMap[k] === g.name);
+      if(!currentPosId) return;
+
+      const posLabel = S.positions.find(p => p.id == currentPosId)?.lbl || 'עמדה';
+
+      if(ev.partName !== lastP) {
+        lastP = ev.partName;
+        rows += `<tr class="pr-section">
+          <td colspan="4">${ev.partName} &nbsp;·&nbsp; ${ev.partRange} (שיבוץ: ${posLabel})</td>
+        </tr>`;
+      }
+
+      let personalLabel = ev.label;
+      if (ev.type === 'handoff') {
+        personalLabel = `כניסה לתפקיד ב${posLabel}`;
+      } else if (ev.type === 'break') {
+        personalLabel = `⏸️ יציאה להפסקה`;
+      } else if (ev.type === 'patrol') {
+        personalLabel = `🛡️ סיור מתוך ${posLabel} (${ev.label})`;
+      }
+
+      rows += `<tr class="${rowCls(ev.type)}">
+        <td class="pr-time">${ev.time}</td>
+        <td class="${typeCls(ev.type)}">${personalLabel}</td>
+        <td><strong>${posLabel}</strong></td>
+        <td class="pr-part">${ev.partName}</td>
+      </tr>`;
+    });
+    if(!rows) return;
+
+    guardPages += `<div class="print-page">
+      <div class="print-header">
+        <div>
+          <div class="print-title">לוח משימות אישי: ${g.name}</div>
+          <div class="print-sub">${sn}</div>
+        </div>
+        <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
+      </div>
+      <table class="print-table">
+        <thead><tr>
+          <th style="width:80px">שעה</th>
+          <th>משימה / פעילות מתוכננת</th>
+          <th style="width:140px">מיקום פעיל</th>
+          <th style="width:120px">חלק משמרת</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="print-footer">מאבטח: ${g.name} · ${sn} · ${date} · עזר לרמ"ש Dray_Apps</div>
+    </div>`;
+  });
+
+  const posCols = `<th style="width:80px">שעה</th><th style="width:160px">סוג פעילות</th>${posThs}<th style="width:120px">חלק משמרת</th>`;
+  const area = document.getElementById('print-area');
+  area.innerHTML = `
+  <div class="print-page">
+    <div class="print-header">
+      <div>
+        <div class="print-title">${sn} — לוח זמנים כללי ומרוכז</div>
+        <div class="print-sub">כל האירועים לפי סדר הזמנים</div>
+      </div>
+      <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
+    </div>
+    <table class="print-table">
+      <thead><tr>${posCols}</tr></thead>
+      <tbody>${sumRows}</tbody>
+    </table>
+    <div class="print-footer">הופק על-ידי Dray_Apps · ${sn} · ${date}</div>
+  </div>
+  ${guardPages}`;
+
+  area.style.display = 'block';
+  document.querySelector('.topbar').style.display='none';
+  document.querySelector('.main').style.display='none';
+  
+  setTimeout(() => {
+    window.print();
+    area.style.display='none';
+    area.innerHTML='';
+    document.querySelector('.topbar').style.display='flex';
+    document.querySelector('.main').style.display='flex';
+    toast('🖨️ PDF נשלח להדפסה');
+  }, 80);
+}
 
 /* ══ EXCEL ══ */
 function exportExcel() {
