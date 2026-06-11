@@ -246,7 +246,7 @@ function addPatrol(pi) {
 }
 function delPatrol(idx) { S.patrols.splice(idx,1); renderTable(); }
 
-/* ══ PDF EXPORT (לוח מרוכז בעמוד 1 + לוח סיורים ומשימות למאבטחי עמדה 20 בעמודים הבאים) ══ */
+/* ══ PDF EXPORT (עמוד 1: לוח מרוכז נקי | עמודים הבאים: לוחות אישיים לעמדה 20) ══ */
 function exportPDF() {
   const date = document.getElementById('f-date').value||'—';
   const mgr  = document.getElementById('f-mgr').value||'—';
@@ -311,7 +311,7 @@ function exportPDF() {
     </tr>`;
   });
 
-  /* ── זיהוי ואיתור ID של עמדה שמכילה את המספר "20" ── */
+  /* ── זיהוי ואיתור ID של עמדה שמקבלת "20" ── */
   const targetPosObj = S.positions.find(p => p.lbl.includes('20'));
   const targetPosId = targetPosObj ? targetPosObj.id : null;
 
@@ -329,7 +329,6 @@ function exportPDF() {
     let rows = '';
     let lastP = '';
     events.forEach(ev => {
-      // אבטחת סינון: מוודאים שהמאבטח הספציפי רשום בעמדה 20 ברגע הנוכחי
       const guardInPos20 = ev.guardMap[targetPosId];
       if(guardInPos20 !== g.name) return; 
 
@@ -358,7 +357,6 @@ function exportPDF() {
     });
     if(!rows) return;
 
-    /* דפי המאבטחים מכילים אך ורק את השם והזמנים של הסיורים והמשימות שלהם (ללא הטבלה הכללית) */
     guardPages += `<div class="print-page">
       <div class="print-header">
         <div>
@@ -383,7 +381,7 @@ function exportPDF() {
   const posCols = `<th style="width:80px">שעה</th><th style="width:160px">סוג פעילות</th>${posThs}<th style="width:120px">חלק משמרת</th>`;
   const area = document.getElementById('print-area');
   
-  /* עמוד 1 מכיל את הטבלה הכללית המרוכזת בלבד, העמודים הבאים מכילים את המאבטחים */
+  /* עמוד 1 המאוחד שמכיל רק את הטבלה המרוכזת ללא כפילויות */
   area.innerHTML = `
   <div class="print-page">
     <div class="print-header">
