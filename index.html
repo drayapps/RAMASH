@@ -4,13 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#1B2A3B">
+  <meta name="theme-color" content="#162233">
   <title>עזר לרמ"ש</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
-
 <header class="topbar">
   <div class="topbar-brand">עזר <em>לרמ"ש</em></div>
   <div class="topbar-fields">
@@ -26,12 +25,9 @@
 
 <main class="main">
 
-  <!-- ══ STEP 1: SHIFT SETUP ══ -->
   <section class="card" id="card-setup">
     <div class="card-title">⚙️ הגדרת משמרת</div>
-
     <div class="setup-grid">
-      <!-- shift type -->
       <div class="field-group">
         <label class="field-label">סוג משמרת</label>
         <div class="shift-btns">
@@ -40,8 +36,6 @@
           <button class="stype-btn active" data-type="night">🌙 לילה</button>
         </div>
       </div>
-
-      <!-- hours -->
       <div class="field-group">
         <label class="field-label">שעות</label>
         <div class="hours-row">
@@ -51,8 +45,6 @@
           <input type="text" id="cfg-name" value="משמרת לילה" class="shift-name-inp" placeholder="שם המשמרת">
         </div>
       </div>
-
-      <!-- split -->
       <div class="field-group">
         <label class="field-label">חלוקת משמרת</label>
         <div class="split-btns">
@@ -65,7 +57,6 @@
     </div>
   </section>
 
-  <!-- ══ STEP 2: POSITIONS ══ -->
   <section class="card" id="card-positions">
     <div class="card-title-row">
       <div class="card-title">👥 עמדות</div>
@@ -74,7 +65,6 @@
     <div id="positions-list"></div>
   </section>
 
-  <!-- ══ STEP 3: MAIN TABLE ══ -->
   <section class="card" id="card-table">
     <div class="card-title-row">
       <div class="card-title">📋 שבצ"ק</div>
@@ -85,18 +75,14 @@
       </div>
     </div>
     <div class="table-scroll">
-      <table class="main-table" id="main-table">
-        <thead id="table-head"></thead>
-        <tbody id="table-body"></tbody>
-      </table>
+      <div id="table-head"></div>
+      <div id="table-body"></div>
     </div>
   </section>
 
 </main>
 
-<!-- print target -->
 <div id="print-area" style="display:none"></div>
-
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
 </body>
