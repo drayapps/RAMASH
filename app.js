@@ -368,7 +368,7 @@ function exportPDF() {
       <thead><tr>${posCols}</tr></thead>
       <tbody>${sumRows}</tbody>
     </table>
-    <div class="print-footer">הופק על-ידי עזר לרמ"ש · ${sn} · ${date}</div>
+    <div class="print-footer">הופק על-ידי Dray_Apps · ${sn} · ${date}</div>
   </div>
   ${guardPages}`;
 
