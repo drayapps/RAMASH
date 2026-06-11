@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -18,90 +19,93 @@
   <!-- ══ ספריות חיצוניות ══ -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
+
 <body>
 
-<header class="topbar">
-  <div class="topbar-brand">עזר <em>לרמ"ש</em></div>
-  <div class="topbar-fields">
-    <input type="text" id="f-date" placeholder="תאריך" inputmode="numeric" class="top-input">
-    <input type="text" id="f-mgr"  placeholder='רמ"ש' class="top-input">
-  </div>
-  <div class="topbar-actions">
-    <button class="btn-action btn-excel" id="btn-excel">📊 אקסל</button>
-    <button class="btn-action btn-pdf"   id="btn-pdf">🖨️ PDF</button>
-    <button class="btn-action btn-reset" id="btn-reset" title="איפוס">↺</button>
-  </div>
-</header>
+  <header class="topbar">
+    <div class="topbar-brand">עזר <em>לרמ"ש</em></div>
+    <div class="topbar-fields">
+      <input type="text" id="f-date" placeholder="תאריך" inputmode="numeric" class="top-input">
+      <input type="text" id="f-mgr" placeholder='רמ"ש' class="top-input">
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-action btn-excel" id="btn-excel">📊 אקסל</button>
+      <button class="btn-action btn-pdf" id="btn-pdf">🖨️ PDF</button>
+      <button class="btn-action btn-reset" id="btn-reset" title="איפוס">↺</button>
+    </div>
+  </header>
 
-<main class="main">
+  <main class="main">
 
-  <section class="card" id="card-setup">
-    <div class="card-title">⚙️ הגדרת משמרת</div>
-    <div class="setup-grid">
-      <div class="field-group">
-        <label class="field-label">סוג משמרת</label>
-        <div class="shift-btns">
-          <button class="stype-btn" data-type="morning">🌅 בוקר</button>
-          <button class="stype-btn" data-type="noon">☀️ צהריים</button>
-          <button class="stype-btn active" data-type="night">🌙 לילה</button>
+    <section class="card" id="card-setup">
+      <div class="card-title">⚙️ הגדרת משמרת</div>
+      <div class="setup-grid">
+        <div class="field-group">
+          <label class="field-label">סוג משמרת</label>
+          <div class="shift-btns">
+            <button class="stype-btn" data-type="morning">🌅 בוקר</button>
+            <button class="stype-btn" data-type="noon">☀️ צהריים</button>
+            <button class="stype-btn active" data-type="night">🌙 לילה</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">שעות</label>
+          <div class="hours-row">
+            <input type="time" id="cfg-start" value="21:30" aria-label="שעת התחלה">
+            <span class="sep">—</span>
+            <input type="time" id="cfg-end" value="06:10" aria-label="שעת סיום">
+            <input type="text" id="cfg-name" value="משמרת לילה" class="shift-name-inp" placeholder="שם המשמרת"
+              aria-label="שם המשמרת">
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">חלוקת משמרת</label>
+          <div class="split-btns">
+            <button class="split-btn" data-n="3">3 חלקים</button>
+            <button class="split-btn active" data-n="4">4 חלקים</button>
+            <button class="split-btn" data-n="5">5 חלקים</button>
+          </div>
+          <div class="split-hint" id="split-hint"></div>
         </div>
       </div>
-      <div class="field-group">
-        <label class="field-label">שעות</label>
-        <div class="hours-row">
-          <input type="time" id="cfg-start" value="21:30">
-          <span class="sep">—</span>
-          <input type="time" id="cfg-end" value="06:10">
-          <input type="text" id="cfg-name" value="משמרת לילה" class="shift-name-inp" placeholder="שם המשמרת">
+    </section>
+
+    <section class="card" id="card-positions">
+      <div class="card-title-row">
+        <div class="card-title">👥 עמדות</div>
+        <button class="btn-add" id="add-pos-btn">+ עמדה</button>
+      </div>
+      <div id="positions-list"></div>
+    </section>
+
+    <section class="card" id="card-table">
+      <div class="card-title-row">
+        <div class="card-title">📋 שבצ"ק</div>
+        <button class="btn-auto-assign" id="btn-auto-assign">🤖 שיבוץ אוטומטי</button>
+        <div class="patrol-template-row">
+          <label class="field-label patrol-label" for="tmpl-select">תבנית סיורים:</label>
+          <select id="tmpl-select"></select>
+          <button class="btn-apply-tmpl" id="btn-apply-tmpl">החל</button>
         </div>
       </div>
-      <div class="field-group">
-        <label class="field-label">חלוקת משמרת</label>
-        <div class="split-btns">
-          <button class="split-btn" data-n="3">3 חלקים</button>
-          <button class="split-btn active" data-n="4">4 חלקים</button>
-          <button class="split-btn" data-n="5">5 חלקים</button>
-        </div>
-        <div class="split-hint" id="split-hint"></div>
+      <div class="table-scroll">
+        <div id="table-head"></div>
+        <div id="table-body"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="card" id="card-positions">
-    <div class="card-title-row">
-      <div class="card-title">👥 עמדות</div>
-      <button class="btn-add" id="add-pos-btn">+ עמדה</button>
-    </div>
-    <div id="positions-list"></div>
-  </section>
+  </main>
 
-  <section class="card" id="card-table">
-    <div class="card-title-row">
-      <div class="card-title">📋 שבצ"ק</div>
-      <button class="btn-auto-assign" id="btn-auto-assign">🤖 שיבוץ אוטומטי</button>
-      <div class="patrol-template-row">
-        <label class="field-label" style="margin:0">תבנית סיורים:</label>
-        <select id="tmpl-select"></select>
-        <button class="btn-apply-tmpl" id="btn-apply-tmpl">החל</button>
-      </div>
-    </div>
-    <div class="table-scroll">
-      <div id="table-head"></div>
-      <div id="table-body"></div>
-    </div>
-  </section>
-
-</main>
-
-<!-- ══ AUTO-ASSIGN MODAL ══ -->
-<div class="modal-overlay" id="auto-assign-modal" style="display:none">
+  <!-- ══ AUTO-ASSIGN MODAL ══ -->
+  <div class="modal-overlay hidden-element" id="auto-assign-modal"></div>
   <div class="modal-box" dir="rtl">
     <div class="modal-header">
       <div class="modal-title">🤖 שיבוץ אוטומטי</div>
       <button class="modal-close" id="modal-close">✕</button>
     </div>
     <div class="modal-body">
-      <p class="modal-desc">הזן שמות המאבטחים — המערכת תשבץ כל מאבטח לכל חלקי המשמרת בעמדה שלו, ותציג תצוגה מקדימה לפני האישור.</p>
+      <p class="modal-desc">הזן שמות המאבטחים — המערכת תשבץ כל מאבטח לכל חלקי המשמרת בעמדה שלו, ותציג תצוגה מקדימה
+        לפני האישור.</p>
       <div id="auto-guard-inputs"></div>
       <div class="modal-hint" id="auto-hint"></div>
     </div>
@@ -110,18 +114,19 @@
       <button class="btn-auto-apply" id="modal-apply">✅ שבץ אוטומטית</button>
     </div>
   </div>
-</div>
+  </div>
 
-<div id="print-area" style="display:none"></div>
-<div class="toast" id="toast"></div>
+  <div id="print-area" class="hidden-element"></div>
+  <div class="toast" id="toast"></div>
 
-<!-- ══ JS — סדר טעינה קריטי ══ -->
-<script src="js/utils.js"></script>
-<script src="js/templates.js"></script>
-<script src="js/render.js"></script>
-<script src="js/pdf-export.js"></script>
-<script src="js/excel-export.js"></script>
-<script src="js/auto-assign.js"></script>
-<script src="js/init.js"></script>
+  <!-- ══ JS — סדר טעינה קריטי ══ -->
+  <script src="js/utils.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/pdf-export.js"></script>
+  <script src="js/excel-export.js"></script>
+  <script src="js/auto-assign.js"></script>
+  <script src="js/init.js"></script>
 </body>
+
 </html>

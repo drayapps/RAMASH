@@ -166,3 +166,6 @@
   .btn-auto-assign { font-size: .75rem; padding: 7px 11px; }
   .auto-guards-grid { grid-template-columns: 1fr; }
 }
+.hidden-element {
+  display: none !important;
+}

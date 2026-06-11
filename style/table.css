@@ -105,7 +105,7 @@
   padding: 0 4px 0 16px; color: var(--ink3); width: 68px; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%237A8899'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: left center;
-  text-align: right; appearance: none; -webkit-appearance: none;
+  text-align: right; -webkit-appearance: none; appearance: none;
 }
 .patrol-type-select:focus { outline: none; }
 
