@@ -271,9 +271,9 @@ select {
 @media (max-width: 600px) {
 
   /* topbar: brand + actions top, fields below */
-  :root { --topbar-h: 100px; }
+  :root { --topbar-h: auto; }
   .topbar {
-    height: auto; padding: 10px 14px 10px; gap: 8px;
+    height: auto; padding: 10px 14px; gap: 8px;
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto auto;
@@ -304,86 +304,66 @@ select {
   .patrol-template-row select { min-width: 0; width: 100%; }
   .btn-apply-tmpl { width: 100%; text-align: center; }
 
-  /* ── GRID TABLE → CARD ROWS on mobile ── */
-
-  /* hide the column headers — redundant on card layout */
-  .tg-header { display: none; }
-
-  /* section divider: compact */
-  .tg-section {
-    padding: 7px 12px;
-    min-height: 38px;
-    border-radius: var(--r);
-    margin-bottom: 2px;
+  /* ── גלילה אופקית לטבלה במובייל - שומר על מראה מחשב ── */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -14px;
+    padding: 0 14px;
   }
-  .part-time-inp { width: 80px; font-size: .82rem; height: 30px; }
-  .section-name { font-size: .8rem; }
-
-  /* each row becomes a card */
-  .tg-row {
-    display: flex !important;
-    flex-direction: column;
-    border: 1px solid var(--line2);
-    border-radius: var(--r);
-    margin-bottom: 6px;
-    overflow: hidden;
+  
+  /* וידוא שהטבלה שומרת על רוחב מינימלי ולא נדחסת */
+  #table-head, #table-body {
+    min-width: 650px; /* מבטיח שכל העמודות יישארו קריאות כמו במחשב */
   }
-  .tg-row:last-child { margin-bottom: 0; }
 
-  /* top strip: time + badge side by side */
+  /* ביטול חוקי הכרטיסים הישנים והשארת מבנה ה-Grid המקורי */
+  .tg-header { 
+    display: grid !important; 
+    position: sticky;
+    top: 0; /* בתוך אלמנט הגלילה האופקית */
+  }
+  
+  .tg-row { 
+    display: grid !important; 
+    flex-direction: row !important;
+    margin-bottom: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid var(--line2) !important;
+  }
+
   .tg-row .td:first-child {
-    min-height: 0;
-    padding: 8px 12px;
-    border-right: none !important;
-    border-bottom: 3px solid var(--line2);
-    justify-content: flex-start;
-    gap: 10px;
+    min-height: var(--row-h) !important;
+    padding: 10px 14px !important;
+    justify-content: center !important;
+    gap: 0 !important;
   }
-  .row-handoff .td:first-child { border-bottom-color: var(--blue); }
-  .row-break    .td:first-child { border-bottom-color: var(--amber); }
-  .row-patrol   .td:first-child { border-bottom-color: var(--line); }
 
-  /* badge sits next to time in first cell — pull it from second td */
+  /* החזרת תצוגת עמודת סוג הפעילות שנמחקה במובייל הקודם */
   .tg-row .td:nth-child(2) {
-    display: none; /* badge moved inline via JS trick below — hidden here, shown in ::after */
+    display: flex !important;
   }
 
-  /* all other cells: label + value layout */
   .tg-row .td {
-    min-height: 0;
-    padding: 8px 12px;
-    white-space: normal;
-    overflow: visible;
-    border-bottom: 1px solid var(--line2);
-    font-size: .88rem;
+    min-height: var(--row-h) !important;
+    padding: 10px 14px !important;
+    font-size: .85rem !important;
+    border-bottom: none !important;
   }
-  .tg-row .td:last-child { border-bottom: none; }
 
-  /* guard inputs full width */
-  .guard-input { min-width: 0; font-size: .9rem; padding: 6px 10px; }
-
-  /* patrol time input */
-  .patrol-time-input { width: 88px !important; font-size: .95rem !important; }
-
-  /* break time input */
-  .break-time-input { width: 88px !important; font-size: .95rem !important; }
-
-  /* add patrol button */
-  .row-add-action { border: 1px dashed var(--line) !important; background: transparent; }
+  .row-add-action {
+    border: none !important;
+  }
+  
   .row-add-action .td {
-    min-height: 44px !important;
-    justify-content: center;
-    padding: 10px 12px !important;
-    border-bottom: none;
-    background: transparent !important;
+    display: block !important;
+    width: 100% !important;
+    padding: 6px 14px !important;
   }
-  .btn-add-patrol { font-size: .85rem; }
-
-  /* del button */
-  .btn-del-patrol { padding: 6px 10px; font-size: 1rem; }
 
   /* toast at top on mobile */
-  .toast { bottom: auto; top: 110px; font-size: .8rem; padding: 9px 18px; }
+  .toast { bottom: auto; top: 120px; font-size: .8rem; padding: 9px 18px; }
 }
 
 /* ── PRINT ── */
