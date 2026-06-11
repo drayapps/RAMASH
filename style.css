@@ -9,7 +9,7 @@
   --muted:    #7A8899;
   --ghost:    #B0BBC8;
   --line:     #DDE2EA;
-  --line2:     #EEF1F5;
+  --line2:    #EEF1F5;
   --canvas:   #F4F6FA;
   --white:    #FFFFFF;
   --blue:     #1A73C8;
@@ -252,8 +252,6 @@ select {
 
 /* ══════════ MOBILE ══════════ */
 @media (max-width: 600px) {
-
-  /* topbar: brand + actions top, fields below */
   :root { --topbar-h: auto; }
   .topbar {
     height: auto; padding: 10px 14px; gap: 8px;
@@ -269,12 +267,10 @@ select {
   .btn-action { font-size: .75rem; padding: 7px 10px; height: 34px; }
   .btn-reset { width: 34px; font-size: 1rem; }
 
-  /* cards */
   .main { padding: 10px 10px 60px; gap: 10px; }
   .card { padding: 14px 14px; }
   .card-title { font-size: .85rem; }
 
-  /* setup */
   .setup-grid { grid-template-columns: 1fr; gap: 14px; }
   .shift-btns, .split-btns { flex-wrap: wrap; }
   .stype-btn, .split-btn { flex: 1; text-align: center; justify-content: center; padding: 10px 8px; font-size: .8rem; }
@@ -282,12 +278,11 @@ select {
   .hours-row input[type="time"] { min-width: 88px; }
   .shift-name-inp { min-width: 0; }
 
-  /* patrol template row */
   .patrol-template-row { flex-direction: column; align-items: stretch; }
   .patrol-template-row select { min-width: 0; width: 100%; }
   .btn-apply-tmpl { width: 100%; text-align: center; }
 
-  /* ── גלילה אופקית לטבלה במובייל - שומר על מראה מחשב ── */
+  /* ── גלילה אופקית לשבצ"ק במובייל לשמירה על עיצוב מחשב ── */
   .table-scroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -295,12 +290,10 @@ select {
     padding: 0 14px;
   }
   
-  /* וידוא שהטבלה שומרת על רוחב מינימלי ולא נדחסת */
   #table-head, #table-body {
     min-width: 650px;
   }
 
-  /* ביטול חוקי הכרטיסים הישנים והשארת מבנה ה-Grid המקורי */
   .tg-header { 
     display: grid !important; 
     position: sticky;
@@ -323,7 +316,6 @@ select {
     gap: 0 !important;
   }
 
-  /* החזרת תצוגת עמודת סוג הפעילות */
   .tg-row .td:nth-child(2) {
     display: flex !important;
   }
@@ -335,24 +327,19 @@ select {
     border-bottom: none !important;
   }
 
-  .row-add-action {
-    border: none !important;
-  }
-  
+  .row-add-action { border: none !important; }
   .row-add-action .td {
     display: block !important;
     width: 100% !important;
     padding: 6px 14px !important;
   }
 
-  /* toast at top on mobile */
   .toast { bottom: auto; top: 120px; font-size: .8rem; padding: 9px 18px; }
 }
 
 
 /* ══════════ PRINT / PDF ══════════ */
 @media print {
-  /* הגדרת עמוד לרוחב (Landscape) לניצול מקסימלי של הדף בשבצ"ק */
   @page {
     size: A4 landscape;
     margin: 8mm;
@@ -367,7 +354,6 @@ select {
     padding: 0 !important;
   }
 
-  /* הסתרת כפתורים ותפריטי הגדרה ב-PDF */
   .topbar, 
   #card-setup, 
   #card-positions, 
@@ -407,25 +393,24 @@ select {
     width: 100% !important;
   }
 
-  /* שמירה על יישור הגריד המקורי בהדפסה */
   .tg-header, .tg-row {
     display: grid !important;
     page-break-inside: avoid !important;
     background: #fff !important;
   }
 
-  /* תמיכה באלמנטים הנוצרים דינמית דרך פונקציית הייצוא */
   #print-area {
     display: block !important;
   }
 
   .print-page {
-    page-break-after: always;
+    page-break-after: always !important;
+    break-after: page !important;
     font-size: 10pt;
     direction: rtl;
     width: 100% !important;
   }
-  .print-page:last-child { page-break-after: avoid; }
+  .print-page:last-child { page-break-after: avoid !important; break-after: avoid !important; }
 
   .print-header {
     display: flex !important;
@@ -468,7 +453,6 @@ select {
     vertical-align: middle !important;
   }
 
-  /* כפיית צבעי רקע של שורות בדוח ה-PDF */
   .print-table tr.pr-handoff td { 
     background: #E8F1FB !important; 
     -webkit-print-color-adjust: exact !important;
