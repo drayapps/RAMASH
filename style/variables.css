@@ -1,0 +1,60 @@
+/* ══════════════════════════════════
+   variables.css — משתני עיצוב + reset
+   ══════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root {
+  --navy:     #1B2A3B;
+  --navy2:    #243447;
+  --navy3:    #162233;
+  --ink:      #1A1F2E;
+  --ink3:     #4A5570;
+  --muted:    #7A8899;
+  --ghost:    #B0BBC8;
+  --line:     #DDE2EA;
+  --line2:    #EEF1F5;
+  --canvas:   #F4F6FA;
+  --white:    #FFFFFF;
+  --blue:     #1A73C8;
+  --blue-lt:  #EAF2FC;
+  --green:    #177A4F;
+  --red:      #C93B3B;
+  --red-lt:   #FDEAEA;
+  --amber:    #B8720A;
+  --amber-lt: #FEF3E0;
+  --r:        6px;
+  --r-lg:     12px;
+  --font:     'IBM Plex Sans', 'Arial Hebrew', Arial, sans-serif;
+  --mono:     'IBM Plex Mono', monospace;
+  --row-h:    46px;
+  --topbar-h: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--canvas);
+  color: var(--ink);
+  direction: rtl;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--ghost); border-radius: 4px; }
+
+/* ── FORM CONTROLS (base) ── */
+input[type="text"], input[type="time"], select {
+  background: var(--canvas); border: 1.5px solid var(--line); border-radius: var(--r);
+  color: var(--ink); font: inherit; font-size: .85rem; padding: 8px 10px;
+  outline: none; transition: border-color .14s; width: 100%;
+  -webkit-appearance: none; appearance: none;
+}
+input[type="time"] { width: auto; min-width: 94px; }
+input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,115,200,.12); }
+input::placeholder { color: var(--ghost); }
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237A8899'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: left 8px center; padding-left: 24px;
+}

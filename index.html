@@ -6,11 +6,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#162233">
   <title>עזר לרמ"ש</title>
-  
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="responsive.css">
-  <link rel="stylesheet" href="print.css">
-  
+
+  <!-- ══ CSS — כל קובץ נטען ישירות לתאימות מלאה עם Vercel ══ -->
+  <link rel="stylesheet" href="style/variables.css">
+  <link rel="stylesheet" href="style/layout.css">
+  <link rel="stylesheet" href="style/table.css">
+  <link rel="stylesheet" href="style/modal.css">
+  <link rel="stylesheet" href="style/responsive.css">
+  <link rel="stylesheet" href="style/print.css">
+
+  <!-- ══ ספריות חיצוניות ══ -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -73,6 +78,7 @@
   <section class="card" id="card-table">
     <div class="card-title-row">
       <div class="card-title">📋 שבצ"ק</div>
+      <button class="btn-auto-assign" id="btn-auto-assign">🤖 שיבוץ אוטומטי</button>
       <div class="patrol-template-row">
         <label class="field-label" style="margin:0">תבנית סיורים:</label>
         <select id="tmpl-select"></select>
@@ -87,13 +93,35 @@
 
 </main>
 
-<div id="print-area" style="display:none"></div>
+<!-- ══ AUTO-ASSIGN MODAL ══ -->
+<div class="modal-overlay" id="auto-assign-modal" style="display:none">
+  <div class="modal-box" dir="rtl">
+    <div class="modal-header">
+      <div class="modal-title">🤖 שיבוץ אוטומטי</div>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">הזן שמות המאבטחים — המערכת תשבץ כל מאבטח לכל חלקי המשמרת בעמדה שלו, ותציג תצוגה מקדימה לפני האישור.</p>
+      <div id="auto-guard-inputs"></div>
+      <div class="modal-hint" id="auto-hint"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-auto-cancel" id="modal-cancel">ביטול</button>
+      <button class="btn-auto-apply" id="modal-apply">✅ שבץ אוטומטית</button>
+    </div>
+  </div>
+</div>
 
+<div id="print-area" style="display:none"></div>
 <div class="toast" id="toast"></div>
 
-<script src="utils.js"></script>
-<script src="templates.js"></script>
-<script src="pdf-export.js"></script>
-<script src="app.js"></script>
+<!-- ══ JS — סדר טעינה קריטי ══ -->
+<script src="js/utils.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/render.js"></script>
+<script src="js/pdf-export.js"></script>
+<script src="js/excel-export.js"></script>
+<script src="js/auto-assign.js"></script>
+<script src="js/init.js"></script>
 </body>
 </html>

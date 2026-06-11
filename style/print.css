@@ -1,0 +1,79 @@
+/* ══════════════════════════════════
+   print.css — הדפסה ו-PDF
+   ══════════════════════════════════ */
+
+@media print {
+  /* הסתרת כל ממשק המשתמש */
+  body *, .topbar, .main, #card-config, #card-positions, #card-table,
+  .tg-row, .topbar-actions, button { display: none !important; }
+
+  /* הצגת אזור ההדפסה בלבד */
+  #print-area, #print-area * { display: block !important; }
+  #print-area table, #print-area table * { display: table !important; }
+  #print-area tr   { display: table-row !important; }
+  #print-area th, #print-area td { display: table-cell !important; }
+
+  @page { size: A4 portrait; margin: 0; }
+
+  body {
+    background: #fff !important; color: #000 !important;
+    padding: 0 !important; margin: 0 !important; direction: rtl !important;
+  }
+
+  .print-page {
+    page-break-after: always; page-break-inside: avoid;
+    width: 210mm; height: 297mm; padding: 12mm 15mm;
+    box-sizing: border-box; background: #fff !important; position: relative;
+  }
+
+  .print-header {
+    background: #1B2A3B !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    color: #fff !important; display: flex !important;
+    justify-content: space-between; align-items: center;
+    padding: 14px 20px; border-radius: 6px; margin-bottom: 20px;
+  }
+  .print-title { font-size: 16pt; font-weight: 700; color: #fff !important; }
+  .print-sub   { font-size: 9pt; color: rgba(255,255,255,0.8) !important; margin-top: 2px; }
+  .print-meta  { font-size: 9pt; color: rgba(255,255,255,0.9) !important; text-align: left; line-height: 1.5; }
+
+  /* ── Print table ── */
+  .print-table {
+    width: 100%; border-collapse: collapse; font-size: 10pt;
+    direction: rtl; border: 1.5px solid #1B2A3B; margin-bottom: 20px; table-layout: fixed;
+  }
+  .print-table th {
+    background: #243447 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    color: #fff !important; font-size: 9pt; font-weight: 700; padding: 8px 10px;
+    text-align: right; border: 1px solid #1B2A3B; overflow: hidden; white-space: nowrap;
+  }
+  .print-table td {
+    padding: 8px 10px; border: 1px solid #C8CDD5; vertical-align: middle;
+    color: #000 !important; text-align: right; word-break: break-word; overflow-wrap: break-word;
+  }
+  .print-table td.pr-time { text-align: center; font-family: monospace; font-weight: 700; font-size: 10pt; white-space: nowrap; }
+  .print-table td.pr-part { text-align: center; font-size: 9pt; color: #4A5570 !important; }
+
+  .print-table tr.pr-handoff { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-table tr.pr-break   { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-table tr.pr-patrol  { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-table tr.pr-section { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .print-table tr.pr-handoff td { background: #E8F1FB !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-table tr.pr-break td   { background: #FEF2DC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-table tr.pr-patrol td  { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-table tr.pr-section td {
+    background: #1B2A3B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    color: #fff !important; font-weight: bold; text-align: center; padding: 6px 10px;
+  }
+
+  .print-table td.pr-type-handoff { color: #1A5FAD !important; font-weight: 600; }
+  .print-table td.pr-type-break   { color: #8A5200 !important; font-weight: 600; }
+  .print-table td.pr-type-patrol  { color: #1A1F2E !important; }
+
+  .print-footer {
+    position: absolute; bottom: 12mm; left: 15mm; right: 15mm;
+    font-size: 8pt; color: #7A8899; text-align: center;
+    border-top: 1px solid #DDE2EA; padding-top: 8px;
+  }
+}
