@@ -155,12 +155,10 @@ function exportPDF() {
     <div class="print-page portrait-page">
       <div class="print-header">
         <div class="print-header-body">
-          <div>
-            <div class="print-title">📋 ${g.name}</div>
-            <div class="print-sub">${sn} · גזרת ${targetPosObj.lbl}</div>
-          </div>
+          <span class="print-title">📋 ${g.name}</span>
+          <span class="print-sub">${sn} · גזרת ${targetPosObj.lbl}</span>
           ${legendInline}
-          <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
+          <span class="print-meta">תאריך: ${date} &nbsp;|&nbsp; רמ"ש: ${mgr}</span>
         </div>
       </div>
       <table class="print-table">
@@ -190,12 +188,10 @@ function exportPDF() {
   <div class="print-page">
     <div class="print-header">
       <div class="print-header-body">
-        <div>
-          <div class="print-title">📋 ${sn} — לוח זמנים כללי</div>
-          <div class="print-sub">ריכוז כלל העמדות וחלוקת הכוחות</div>
-        </div>
+        <span class="print-title">📋 ${sn} — לוח זמנים כללי</span>
+        <span class="print-sub">ריכוז כלל העמדות וחלוקת הכוחות</span>
         ${legendInline}
-        <div class="print-meta">תאריך: ${date}<br>רמ"ש: ${mgr}</div>
+        <span class="print-meta">תאריך: ${date} &nbsp;|&nbsp; רמ"ש: ${mgr}</span>
       </div>
     </div>
     <table class="print-table">
