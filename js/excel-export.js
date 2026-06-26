@@ -122,6 +122,17 @@ async function exportExcel() {
     ty.alignment = { horizontal: 'right', vertical: 'middle', indent: 1 };
   };
 
+  /* ── קיבוץ סיורים לפי חלק עם findPart (תופס הכל, כולל חציית חצות) ── */
+  const patrolsByPart = new Map();
+  S.parts.forEach(p => patrolsByPart.set(p.id, []));
+  S.patrols.forEach(pt => {
+    if (!pt.time) return;
+    const part = findPart(pt.time) || S.parts[S.parts.length - 1];
+    if (!part) return;
+    if (!patrolsByPart.has(part.id)) patrolsByPart.set(part.id, []);
+    patrolsByPart.get(part.id).push(pt);
+  });
+
   S.parts.forEach(part => {
     /* כותרת חלק (שורת מקטע ממוזגת) */
     ws.mergeCells(`A${r}:${L}${r}`);
@@ -160,13 +171,10 @@ async function exportExcel() {
       r++;
     }
 
-    /* סיורים בחלק */
-    const mine = S.patrols.filter(pt => {
-      if (!pt.time) return false;
-      const k = normKey(pt.time), sm = normKey(part.start);
-      const em_raw = t2m(part.end); let em = em_raw <= t2m(part.start) ? em_raw + 1440 : em_raw;
-      return k >= sm && k < em;
-    }).sort((a, b) => normKey(a.time) - normKey(b.time));
+    /* סיורים בחלק (כל הסיורים — ממוינים לפי שעה) */
+    const mine = (patrolsByPart.get(part.id) || [])
+      .slice()
+      .sort((a, b) => normKey(a.time) - normKey(b.time));
 
     mine.forEach(pt => {
       const pr = ws.getRow(r);

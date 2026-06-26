@@ -45,7 +45,7 @@ function buildParts(n) {
     4:['חלק ראשון','חלק שני','חלק שלישי','חלק רביעי'],
     5:['חלק ראשון','חלק שני','חלק שלישי','חלק רביעי','חלק חמישי'],
   };
-  const names = NAMES[n] || Array.from({length:n},(_,i)=>`חלק ${i+1}`);
+  const names = NAMES[n] || Array.from({length:n},(_,i)=>`חלק ${i}`);
   const old = S.parts;
   S.parts = Array.from({length:n}, (_,i) => {
     const s = m2t(sm+i*slice), e = m2t(i===n-1?em:sm+(i+1)*slice);

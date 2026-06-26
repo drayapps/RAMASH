@@ -31,12 +31,21 @@
   .patrol-template-row select { min-width: 0; width: 100%; }
   .btn-apply-tmpl, .btn-auto-assign { width: 100%; text-align: center; }
 
-  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  #table-head, #table-body { min-width: 660px; }
-  .tg-header { display: grid !important; position: sticky; top: 0; }
-  .tg-row { display: grid !important; border-radius: 0 !important; border-bottom: 1px solid var(--line-2) !important; }
-  .td { min-height: var(--row-h) !important; padding: 10px 12px !important; font-size: .85rem !important; }
-  .row-add-action .td { display: block !important; width: 100% !important; }
+  .table-scroll { overflow: visible; }
+  #table-body { min-width: 0; gap: 12px; }
+
+  .tl-part-head { flex-wrap: wrap; gap: 8px 10px; }
+  .tl-part-time { margin-right: 0; }
+  .tl-part-count { margin-right: auto; }
+
+  .tl-track { padding: 8px 10px 10px; }
+  .tl-card { grid-template-columns: 18px 1fr; gap: 8px; }
+  .tl-chip { flex: 1 1 100%; }
+
+  /* כרטיס סיור — עוטף יפה במסך צר */
+  .tl-card-row { flex-wrap: wrap; }
+  .tl-note { flex: 1 1 100%; order: 5; }
+  .tl-add { margin-right: 26px; }
 
   .toast { bottom: auto; top: 120px; }
 }
