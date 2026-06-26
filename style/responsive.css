@@ -1,73 +1,42 @@
 /* ══════════════════════════════════
-   responsive.css — מובייל (≤600px)
+   responsive.css — מובייל
    ══════════════════════════════════ */
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   :root { --topbar-h: auto; }
 
   .topbar {
-    height: auto; padding: 10px 14px; gap: 8px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto;
+    height: auto; padding: 12px 14px; gap: 10px;
+    display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto;
     align-items: center;
   }
-  .topbar-brand  { grid-column: 1; grid-row: 1; font-size: .95rem; }
-  .topbar-actions { grid-column: 2; grid-row: 1; gap: 5px; }
-  .topbar-fields { grid-column: 1 / -1; grid-row: 2; gap: 6px; }
-  .top-input  { flex: 1; width: auto; font-size: .82rem; padding: 7px 10px; }
-  .btn-action { font-size: .75rem; padding: 7px 10px; height: 34px; }
-  .btn-reset  { width: 34px; font-size: 1rem; }
+  .topbar-brand { grid-column: 1; grid-row: 1; font-size: 1rem; }
+  .topbar-actions { grid-column: 2; grid-row: 1; gap: 6px; }
+  .topbar-fields { grid-column: 1 / -1; grid-row: 2; gap: 7px; }
+  .top-input { flex: 1; width: auto; font-size: .83rem; }
+  .btn-action { font-size: .76rem; padding: 8px 11px; height: 36px; }
+  .btn-reset { width: 36px; }
 
-  .main { padding: 10px 10px 60px; gap: 10px; }
-  .card { padding: 14px; }
-  .card-title { font-size: .85rem; }
+  .main { padding: 14px 12px 70px; gap: 12px; }
+  .card { padding: 16px 16px; }
 
-  .setup-grid { grid-template-columns: 1fr; gap: 14px; }
+  .setup-grid { grid-template-columns: 1fr; gap: 16px; }
   .shift-btns, .split-btns { flex-wrap: wrap; }
-  .stype-btn, .split-btn { flex: 1; text-align: center; justify-content: center; padding: 10px 8px; font-size: .8rem; }
-  .hours-row { gap: 6px; }
-  .hours-row input[type="time"] { min-width: 88px; }
+  .stype-btn, .split-btn { flex: 1; text-align: center; justify-content: center; padding: 11px 8px; }
+  .hours-row input[type="time"] { min-width: 90px; }
   .shift-name-inp { min-width: 0; }
 
-  .patrol-template-row { flex-direction: column; align-items: stretch; }
+  .card-title-row { gap: 8px; }
+  .patrol-template-row { flex-direction: column; align-items: stretch; width: 100%; }
   .patrol-template-row select { min-width: 0; width: 100%; }
-  .btn-apply-tmpl { width: 100%; text-align: center; }
+  .btn-apply-tmpl, .btn-auto-assign { width: 100%; text-align: center; }
 
-  /* ── Table horizontal scroll ── */
-  .table-scroll {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    margin: 0 -14px;
-    padding: 0 14px;
-  }
-  #table-head, #table-body { min-width: 650px; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #table-head, #table-body { min-width: 660px; }
+  .tg-header { display: grid !important; position: sticky; top: 0; }
+  .tg-row { display: grid !important; border-radius: 0 !important; border-bottom: 1px solid var(--line-2) !important; }
+  .td { min-height: var(--row-h) !important; padding: 10px 12px !important; font-size: .85rem !important; }
+  .row-add-action .td { display: block !important; width: 100% !important; }
 
-  .tg-header {
-    display: grid !important;
-    position: sticky;
-    top: 0;
-  }
-  .tg-row {
-    display: grid !important;
-    flex-direction: row !important;
-    margin-bottom: 0 !important;
-    border-radius: 0 !important;
-    border: none !important;
-    border-bottom: 1px solid var(--line2) !important;
-  }
-  .tg-row .td:first-child { min-height: var(--row-h) !important; padding: 10px 14px !important; justify-content: center !important; gap: 0 !important; }
-  .tg-row .td:nth-child(2) { display: flex !important; }
-  .tg-row .td { min-height: var(--row-h) !important; padding: 10px 14px !important; font-size: .85rem !important; border-bottom: none !important; }
-  .row-add-action { border: none !important; }
-  .row-add-action .td { display: block !important; width: 100% !important; padding: 6px 14px !important; }
-
-  .toast { bottom: auto; top: 120px; font-size: .8rem; padding: 9px 18px; }
-
-  /* ── Modal mobile ── */
-  .modal-box { max-width: 100%; border-radius: var(--r); }
-  .modal-body { padding: 14px; }
-  .modal-header { padding: 14px; }
-  .modal-footer { padding: 12px 14px; }
-  .btn-auto-assign { font-size: .75rem; padding: 7px 11px; }
+  .toast { bottom: auto; top: 120px; }
 }

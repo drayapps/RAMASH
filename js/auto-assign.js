@@ -39,7 +39,7 @@ function openAutoAssign() {
 
   hint.innerHTML = `<span class="hint-icon">💡</span> בכל חלק המאבטחים מתחלפים בין העמדות`;
   updateAutoPreview();
-  modal.style.display = 'flex';
+  document.body.classList.add('modal-open');
 }
 
 function getAutoGuards() {
@@ -110,5 +110,5 @@ function applyAutoAssign() {
 }
 
 function closeAutoModal() {
-  document.getElementById('auto-assign-modal').style.display = 'none';
+  document.body.classList.remove('modal-open');
 }

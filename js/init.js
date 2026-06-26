@@ -47,6 +47,7 @@ function init() {
   /* ── כפתורי פעולה ── */
   document.getElementById('btn-excel').addEventListener('click', exportExcel);
   document.getElementById('btn-pdf').addEventListener('click', exportPDF);
+  document.getElementById('btn-wa').addEventListener('click', exportWhatsApp);
 
   /* ── שיבוץ אוטומטי ── */
   document.getElementById('btn-auto-assign').addEventListener('click', openAutoAssign);

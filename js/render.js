@@ -5,13 +5,17 @@
 /* ══ RENDER POSITIONS ══ */
 function renderPositions() {
   document.getElementById('positions-list').innerHTML =
-    S.positions.map((p,i)=>`
-      <div class="pos-row">
+    S.positions.map((p,i)=>{
+      const isPatroller = p.lbl.includes('20');
+      return `
+      <div class="pos-row${isPatroller ? ' is-patroller' : ''}">
         <div class="pos-badge">${i+1}</div>
         <input type="text" value="${p.lbl}" placeholder="שם עמדה"
-          onchange="S.positions.find(x=>x.id===${p.id}).lbl=this.value;renderTable()">
+          onchange="S.positions.find(x=>x.id===${p.id}).lbl=this.value;renderPositions();renderTable()">
+        ${isPatroller ? '<span class="pos-tag">🛡️ מסייר</span>' : ''}
         <button class="btn-del" onclick="delPos(${p.id})">✕</button>
-      </div>`).join('');
+      </div>`;
+    }).join('');
 }
 
 function delPos(id) {

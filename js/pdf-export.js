@@ -1,5 +1,7 @@
 /* ══════════════════════════════════
-   pdf-export.js — ייצוא PDF / הדפסה
+   pdf-export.js — ייצוא PDF מותאם לסלולר (אנכי, צר)
+   עמוד 1: לוח כללי קומפקטי
+   עמוד לכל מסייר עמדה 20: זמני סיור אישיים
    ══════════════════════════════════ */
 
 function exportPDF() {
@@ -12,22 +14,14 @@ function exportPDF() {
 
   S.parts.forEach(part => {
     events.push({
-      key:       normKey(part.start),
-      time:      part.start,
-      type:      'handoff',
-      label:     'חילוף משמרת',
-      partName:  part.name,
-      partRange: `${part.start}–${part.end}`,
-      guardMap:  Object.fromEntries(S.positions.map(p => [p.id, part.assigns[p.id] || ''])),
+      key: normKey(part.start), time: part.start, type: 'handoff',
+      label: 'חילוף משמרת', partName: part.name, partRange: `${part.start}–${part.end}`,
+      guardMap: Object.fromEntries(S.positions.map(p => [p.id, part.assigns[p.id] || ''])),
     });
     if (part.brk) events.push({
-      key:       normKey(part.brk),
-      time:      part.brk,
-      type:      'break',
-      label:     'הפסקה',
-      partName:  part.name,
-      partRange: `${part.start}–${part.end}`,
-      guardMap:  Object.fromEntries(S.positions.map(p => [p.id, part.assigns[p.id] || ''])),
+      key: normKey(part.brk), time: part.brk, type: 'break',
+      label: 'הפסקה', partName: part.name, partRange: `${part.start}–${part.end}`,
+      guardMap: Object.fromEntries(S.positions.map(p => [p.id, part.assigns[p.id] || ''])),
     });
   });
 
@@ -35,102 +29,71 @@ function exportPDF() {
     if (!pt.time) return;
     const part = findPart(pt.time);
     events.push({
-      key:       normKey(pt.time),
-      time:      pt.time,
-      type:      'patrol',
-      label:     `סיור ${pt.type}${pt.note ? ' — ' + pt.note : ''}`,
-      partName:  part ? part.name : '',
-      partRange: part ? `${part.start}–${part.end}` : '',
-      guardMap:  part ? Object.fromEntries(S.positions.map(p => [p.id, part.assigns[p.id] || ''])) : {},
+      key: normKey(pt.time), time: pt.time, type: 'patrol',
+      label: `סיור ${pt.type}`, note: pt.note || '',
+      partName: part ? part.name : '', partRange: part ? `${part.start}–${part.end}` : '',
+      guardMap: part ? Object.fromEntries(S.positions.map(p => [p.id, part.assigns[p.id] || ''])) : {},
     });
   });
 
   events.sort((a, b) => a.key - b.key);
 
   /* ── helpers ── */
-  const rowCls  = t => t === 'handoff' ? 'pr-handoff' : t === 'break' ? 'pr-break' : 'pr-patrol';
-  const typeCls = t => t === 'handoff' ? 'pr-type-handoff' : t === 'break' ? 'pr-type-break' : 'pr-type-patrol';
-  const typeIcon = t => t === 'handoff' ? '🔄' : t === 'break' ? '☕' : '🚶';
-
-  /* ── חישוב רוחב עמדות ── */
-  const TOTAL_MM = 279;
-  const FIXED_MM = 16 + 38 + 18;
-  const posCount  = S.positions.length;
-  const posColMM  = Math.min(38, Math.max(14, Math.floor((TOTAL_MM - FIXED_MM) / posCount)));
-
-  const posThs = S.positions.map(p =>
-    `<th style="width:${posColMM}mm">${p.lbl}</th>`
-  ).join('');
-
-  const posColgroup = `<colgroup>
-      <col style="width:16mm">
-      <col style="width:38mm">
-      ${S.positions.map(() => `<col style="width:${posColMM}mm;">`).join('\n      ')}
-      <col style="width:18mm">
-    </colgroup>`;
-
-  const totalCols = posCount + 3;
+  const rowCls   = t => t === 'handoff' ? 'pr-handoff' : t === 'break' ? 'pr-break' : 'pr-patrol';
+  const typeCls  = t => t === 'handoff' ? 'pr-type-handoff' : t === 'break' ? 'pr-type-break' : 'pr-type-patrol';
+  const typeIcon = t => t === 'handoff' ? '🔼' : t === 'break' ? '☕' : '🚶';
 
   /* ══════════════════════════════
-     עמוד 1 — לוח כללי (landscape)
+     עמוד 1 — לוח כללי קומפקטי (אנכי)
      ══════════════════════════════ */
+  const posThs = S.positions.map(p => `<th class="pr-pos-h">${p.lbl}</th>`).join('');
+
   let sumRows  = '';
   let lastPart = '';
-
   events.forEach(ev => {
     if (ev.type === 'handoff' && ev.partName !== lastPart) {
       lastPart = ev.partName;
       sumRows += `<tr class="pr-section">
-          <td colspan="${totalCols}">▸ ${ev.partName} &nbsp;|&nbsp; ${ev.partRange}</td>
+          <td colspan="${S.positions.length + 2}">${ev.partName} · ${ev.partRange}</td>
         </tr>`;
     }
     const posCells = S.positions.map(p =>
       `<td class="pr-pos">${ev.guardMap[p.id] || '—'}</td>`
     ).join('');
-
+    const noteTxt = ev.note ? ` · ${ev.note}` : '';
     sumRows += `<tr class="${rowCls(ev.type)}">
         <td class="pr-time">${ev.time}</td>
-        <td class="${typeCls(ev.type)}">${typeIcon(ev.type)} ${ev.label}</td>
+        <td class="${typeCls(ev.type)}">${typeIcon(ev.type)} ${ev.label}${noteTxt}</td>
         ${posCells}
-        <td class="pr-part">${ev.type !== 'handoff' ? ev.partName : ''}</td>
       </tr>`;
   });
 
   const page1 = `
   <div class="print-page">
     <div class="print-header">
-      <div class="print-header-body">
-        <div class="ph-right">
-          <span class="print-title">${sn} — לוח זמנים כללי</span>
-          <span class="print-sub">ריכוז כלל העמדות וחלוקת הכוחות</span>
-        </div>
-        <span class="print-meta">תאריך: ${date} &nbsp;|&nbsp; רמ"ש: ${mgr}</span>
-      </div>
+      <div class="print-title">${sn}</div>
+      <div class="print-sub">לוח זמנים כללי · ריכוז כוחות</div>
+      <div class="print-meta">📅 ${date} &nbsp;·&nbsp; 👤 רמ"ש: ${mgr}</div>
     </div>
     <table class="print-table">
-      ${posColgroup}
       <thead><tr>
-        <th>שעה</th>
-        <th>סוג פעילות</th>
+        <th class="pr-time-h">שעה</th>
+        <th>פעילות</th>
         ${posThs}
-        <th>חלק משמרת</th>
       </tr></thead>
       <tbody>${sumRows}</tbody>
     </table>
-    <div class="print-footer">
-      הופק על-ידי Dray_Apps &nbsp;|&nbsp; ${sn} &nbsp;|&nbsp; ${date}
-    </div>
+    <div class="print-footer">הופק ע״י עזר לרמ״ש · ${date}</div>
   </div>`;
 
   /* ══════════════════════════════════════════
-     עמוד 2 — לוח + כרטיסי מאבטח (portrait)
+     עמוד לכל מסייר — עמדה שמכילה "20" בלבד
      ══════════════════════════════════════════ */
+  const patrolPositions = S.positions.filter(p => p.lbl.includes('20'));
 
-  /* איסוף כל המאבטחים הייחודיים לפי עמדה */
-  const guardMap2 = new Map(); // name → { pos-label → [events] }
-
+  const guardMap2 = new Map();
   events.forEach(ev => {
-    S.positions.forEach(pos => {
+    patrolPositions.forEach(pos => {
       const name = ev.guardMap[pos.id];
       if (!name) return;
       if (!guardMap2.has(name)) guardMap2.set(name, []);
@@ -138,111 +101,68 @@ function exportPDF() {
     });
   });
 
-  /* דדופ — שורה אחת לכל (time+type) לכל שם */
   const deduped = new Map();
   guardMap2.forEach((evList, name) => {
     const seen = new Set();
-    const uniq = evList.filter(ev => {
+    deduped.set(name, evList.filter(ev => {
       const k = ev.time + ev.type;
       if (seen.has(k)) return false;
       seen.add(k); return true;
-    });
-    deduped.set(name, uniq);
+    }));
   });
 
-  /* בניית כרטיסי מאבטח — 2 עמודות */
-  const guardNames = [...deduped.keys()];
-  const GUARD_COLORS = ['#1E3A5F','#177A4F','#7C3F00','#5B2D8E','#8B0000','#1a5276'];
+  const GUARD_COLORS = ['#4C5FD5', '#3F8E6E', '#C2820A', '#5B6BBF', '#3A7D8C', '#9A5BA0'];
+  let guardPages = '';
 
-  let cardCells = '';
-  guardNames.forEach((name, gi) => {
-    const evList = deduped.get(name);
-    const color  = GUARD_COLORS[gi % GUARD_COLORS.length];
-    const initials = name.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('');
+  [...deduped.keys()].forEach((name, gi) => {
+    const evList    = deduped.get(name);
+    const color     = GUARD_COLORS[gi % GUARD_COLORS.length];
+    const initials  = name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('');
+    const posLbls   = [...new Set(evList.map(e => e.posLbl))].join(' · ');
+    const patrolCnt = evList.filter(e => e.type === 'patrol').length;
 
-    let cardRows = '';
-    let lastP2 = '';
+    let lastP = '';
+    let rows = '';
     evList.forEach(ev => {
-      if (ev.partName !== lastP2) {
-        lastP2 = ev.partName;
-        cardRows += `<tr class="gc-section"><td colspan="3">${ev.partName} · ${ev.partRange}</td></tr>`;
+      if (ev.partName !== lastP) {
+        lastP = ev.partName;
+        rows += `<div class="gc-section">${ev.partName} · ${ev.partRange}</div>`;
       }
-      cardRows += `<tr class="${rowCls(ev.type)}">
-        <td class="pr-time gc-time">${ev.time}</td>
-        <td class="${typeCls(ev.type)} gc-lbl">${typeIcon(ev.type)} ${ev.label}</td>
-        <td class="gc-pos">${ev.posLbl}</td>
-      </tr>`;
+      const accent = ev.type === 'handoff' ? '#4C5FD5' : ev.type === 'break' ? '#C2820A' : '#3F8E6E';
+      const bg     = ev.type === 'handoff' ? '#F4F6FF' : ev.type === 'break' ? '#FCF8EF' : '#FFFFFF';
+      const lbl    = ev.label + (ev.note ? ` — ${ev.note}` : '');
+      rows += `
+        <div class="gc-row" style="background:${bg};border-right:5px solid ${accent}">
+          <div class="gc-time">${ev.time}</div>
+          <div class="gc-act"><span class="gc-ico">${typeIcon(ev.type)}</span>
+            <span class="gc-lbl" style="color:${accent}">${lbl}</span></div>
+        </div>`;
     });
 
-    cardCells += `
-      <div class="guard-card">
-        <div class="gc-head" style="background:${color}">
-          <div class="gc-avatar">${initials}</div>
-          <span class="gc-name">${name}</span>
+    guardPages += `
+    <div class="print-page guard-page">
+      <div class="gc-head" style="background:${color}">
+        <div class="gc-avatar">${initials}</div>
+        <div class="gc-id">
+          <div class="gc-name">${name}</div>
+          <div class="gc-sub">${posLbls} · ${patrolCnt} סיורים</div>
         </div>
-        <table class="gc-table">
-          <thead><tr>
-            <th style="width:36pt">שעה</th>
-            <th>פעילות</th>
-            <th style="width:42pt">עמדה</th>
-          </tr></thead>
-          <tbody>${cardRows}</tbody>
-        </table>
-      </div>`;
-  });
-
-  /* לוח תמציתי לעמוד 2 */
-  let sumRows2 = '';
-  let lastPart2 = '';
-  events.forEach(ev => {
-    if (ev.type === 'handoff' && ev.partName !== lastPart2) {
-      lastPart2 = ev.partName;
-      sumRows2 += `<tr class="pr-section">
-          <td colspan="${totalCols}">▸ ${ev.partName} &nbsp;|&nbsp; ${ev.partRange}</td>
-        </tr>`;
-    }
-    const posCells2 = S.positions.map(p =>
-      `<td class="pr-pos">${ev.guardMap[p.id] || '—'}</td>`
-    ).join('');
-    sumRows2 += `<tr class="${rowCls(ev.type)}">
-        <td class="pr-time">${ev.time}</td>
-        <td class="${typeCls(ev.type)}">${typeIcon(ev.type)} ${ev.label}</td>
-        ${posCells2}
-        <td class="pr-part">${ev.type !== 'handoff' ? ev.partName : ''}</td>
-      </tr>`;
-  });
-
-  const page2 = `
-  <div class="print-page portrait-page">
-    <div class="print-header">
-      <div class="print-header-body">
-        <div class="ph-right">
-          <span class="print-title">${sn} — ריכוז כוחות</span>
-          <span class="print-sub">לוח כללי + כרטיס לכל מאבטח</span>
-        </div>
-        <span class="print-meta">תאריך: ${date} &nbsp;|&nbsp; רמ"ש: ${mgr}</span>
       </div>
-    </div>
+      <div class="gc-meta">📋 ${sn} &nbsp;·&nbsp; 📅 ${date} &nbsp;·&nbsp; 👤 ${mgr}</div>
+      <div class="gc-body">${rows}</div>
+      <div class="print-footer">לוח הסיורים האישי שלך · עזר לרמ״ש</div>
+    </div>`;
+  });
 
-    <table class="print-table p2-summary">
-      ${posColgroup}
-      <thead><tr>
-        <th>שעה</th><th>סוג פעילות</th>${posThs}<th>חלק</th>
-      </tr></thead>
-      <tbody>${sumRows2}</tbody>
-    </table>
+  if (!guardPages) {
+    const scope = patrolPositions.length ? patrolPositions.map(p => p.lbl).join(' · ') : 'עמדה 20';
+    guardPages = `
+    <div class="print-page guard-page">
+      <div class="gc-empty">לא שובצו מאבטחים לעמדת סיור (${scope}).<br>שבצו שם בעמדה כדי להפיק לוח סיורים אישי.</div>
+    </div>`;
+  }
 
-    <div class="guards-grid">
-      ${cardCells}
-    </div>
-
-    <div class="print-footer">
-      הופק על-ידי Dray_Apps &nbsp;|&nbsp; ${sn} &nbsp;|&nbsp; ${date}
-    </div>
-  </div>`;
-
-  /* ── הדפסה ── */
   const area = document.getElementById('print-area');
-  area.innerHTML = page1 + page2;
+  area.innerHTML = page1 + guardPages;
   window.print();
 }

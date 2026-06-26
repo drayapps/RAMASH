@@ -26,13 +26,11 @@ function genRandom(start, end, minGap, maxGap) {
 }
 
 const TEMPLATES = [
-  { id:'t1', name:'כל 25 דקות (מוגבר)',              fn:() => genFixed(S.shiftStart, S.shiftEnd, 25) },
   { id:'t2', name:'כל 30 דקות (סטנדרט)',             fn:() => genFixed(S.shiftStart, S.shiftEnd, 30) },
-  { id:'t3', name:'כל 35 דקות (רגיל)',               fn:() => genFixed(S.shiftStart, S.shiftEnd, 35) },
-  { id:'t4', name:'כל 45 דקות (רגוע)',               fn:() => genFixed(S.shiftStart, S.shiftEnd, 45) },
+  { id:'t3', name:'כל 35 דקות (מתון)',               fn:() => genFixed(S.shiftStart, S.shiftEnd, 35) },
   { id:'t6', name:'🎲 רנדום שביש – מוגבר (20–35 דק׳)', fn:() => genRandom(S.shiftStart, S.shiftEnd, 20, 35) },
-  { id:'t7', name:'🎲 רנדום שביש – רגיל (25–45 דק׳)',  fn:() => genRandom(S.shiftStart, S.shiftEnd, 25, 45) },
-  { id:'t8', name:'🎲 רנדום שביש – לילה (30–55 דק׳)',  fn:() => genRandom(S.shiftStart, S.shiftEnd, 30, 55) },
+  { id:'t7', name:'🎲 רנדום שביש – מתון (30–45 דק׳)',  fn:() => genRandom(S.shiftStart, S.shiftEnd, 30, 45) },
+  { id:'t8', name:'🎲 רנדום שביש – לילה (40–55 דק׳)',  fn:() => genRandom(S.shiftStart, S.shiftEnd, 40, 55) },
   
 ];
 
@@ -42,6 +40,7 @@ function buildParts(n) {
   if(em <= sm) em += 1440;
   const slice = Math.floor((em-sm)/n);
   const NAMES = {
+    2:['חלק ראשון','חלק שני'],
     3:['חלק ראשון','חלק שני','חלק שלישי'],
     4:['חלק ראשון','חלק שני','חלק שלישי','חלק רביעי'],
     5:['חלק ראשון','חלק שני','חלק שלישי','חלק רביעי','חלק חמישי'],
