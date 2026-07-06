@@ -37,7 +37,7 @@ function openAutoAssign() {
     inp.addEventListener('input', updateAutoPreview);
   });
 
-  hint.innerHTML = `<span class="hint-icon">💡</span> בכל חלק המאבטחים מתחלפים בין העמדות`;
+  hint.textContent = 'בכל חלק המאבטחים מתחלפים בין העמדות';
   updateAutoPreview();
   document.body.classList.add('modal-open');
 }

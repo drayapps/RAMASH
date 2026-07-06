@@ -6,28 +6,39 @@
   position: fixed; inset: 0; z-index: 100;
   background: rgba(28,36,51,.42);
   backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-  display: none;
+  display: none; opacity: 1;
+  transition: opacity 200ms var(--ease-out), display 200ms allow-discrete;
 }
 body.modal-open .modal-overlay { display: block; }
+@starting-style {
+  body.modal-open .modal-overlay { opacity: 0; }
+}
 
+/* modal stays centered — transform-origin center is correct here (not a popover) */
 .modal-box {
   position: fixed; z-index: 101;
-  top: 50%; left: 50%; transform: translate(-50%, -50%) scale(.98);
+  top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1);
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 48px); overflow: auto;
   background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
-  display: none; opacity: 0; transition: opacity .16s, transform .16s;
+  display: none; opacity: 1;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out),
+              display 200ms allow-discrete;
 }
-body.modal-open .modal-box { display: block; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+body.modal-open .modal-box { display: block; }
+@starting-style {
+  body.modal-open .modal-box { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+}
 
 .modal-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 18px 22px; border-bottom: 1px solid var(--line);
 }
 .modal-title { font-size: 1rem; font-weight: 700; color: var(--ink); }
-.modal-close { background: var(--bg); border: 1px solid var(--line); width: 32px; height: 32px; border-radius: var(--r); color: var(--muted); font-size: .9rem; cursor: pointer; transition: all .15s; }
+.modal-close { background: var(--bg); border: 1px solid var(--line); width: 32px; height: 32px; border-radius: var(--r); color: var(--muted); font-size: .9rem; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform var(--press) var(--ease-out); }
 .modal-close:hover { background: var(--danger-sf); border-color: #F2C9C9; color: var(--danger); }
+.modal-close:active { transform: scale(0.94); }
 
 .modal-body { padding: 22px; }
 .modal-desc { font-size: .86rem; color: var(--ink-2); line-height: 1.6; margin-bottom: 18px; }
@@ -59,10 +70,12 @@ body.modal-open .modal-box { display: block; opacity: 1; transform: translate(-5
 .legend-b { color: var(--patrol); }
 
 .modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding: 16px 22px; border-top: 1px solid var(--line); }
-.btn-auto-cancel { background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font: inherit; font-size: .85rem; font-weight: 600; padding: 10px 20px; border-radius: var(--r); cursor: pointer; transition: all .15s; }
+.btn-auto-cancel { background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font: inherit; font-size: .85rem; font-weight: 600; padding: 10px 20px; border-radius: var(--r); cursor: pointer; transition: border-color 150ms ease, transform var(--press) var(--ease-out); }
 .btn-auto-cancel:hover { border-color: var(--ghost); }
-.btn-auto-apply { background: var(--accent); border: none; color: #fff; font: inherit; font-size: .85rem; font-weight: 600; padding: 10px 22px; border-radius: var(--r); cursor: pointer; transition: background .15s; box-shadow: var(--shadow-sm); }
+.btn-auto-cancel:active { transform: scale(0.97); }
+.btn-auto-apply { background: var(--accent); border: none; color: #fff; font: inherit; font-size: .85rem; font-weight: 600; padding: 10px 22px; border-radius: var(--r); cursor: pointer; transition: background-color 150ms ease, transform var(--press) var(--ease-out); box-shadow: var(--shadow-sm); }
 .btn-auto-apply:hover { background: var(--accent-2); }
+.btn-auto-apply:active { transform: scale(0.97); }
 
 @media (max-width: 640px) {
   .auto-guards-grid { grid-template-columns: 1fr; }

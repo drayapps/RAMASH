@@ -41,7 +41,7 @@ function exportPDF() {
   /* ── helpers ── */
   const rowCls   = t => t === 'handoff' ? 'pr-handoff' : t === 'break' ? 'pr-break' : 'pr-patrol';
   const typeCls  = t => t === 'handoff' ? 'pr-type-handoff' : t === 'break' ? 'pr-type-break' : 'pr-type-patrol';
-  const typeIcon = t => t === 'handoff' ? '🔼' : t === 'break' ? '☕' : '🚶';
+  const typeDot  = t => `<span class="pr-dot pr-dot-${t}"></span>`;
 
   /* ══════════════════════════════
      עמוד 1 — לוח כללי קומפקטי (אנכי)
@@ -63,7 +63,7 @@ function exportPDF() {
     const noteTxt = ev.note ? ` · ${ev.note}` : '';
     sumRows += `<tr class="${rowCls(ev.type)}">
         <td class="pr-time">${ev.time}</td>
-        <td class="${typeCls(ev.type)}">${typeIcon(ev.type)} ${ev.label}${noteTxt}</td>
+        <td class="${typeCls(ev.type)}">${typeDot(ev.type)}${ev.label}${noteTxt}</td>
         ${posCells}
       </tr>`;
   });
@@ -73,7 +73,7 @@ function exportPDF() {
     <div class="print-header">
       <div class="print-title">${sn}</div>
       <div class="print-sub">לוח זמנים כללי · ריכוז כוחות</div>
-      <div class="print-meta">📅 ${date} &nbsp;·&nbsp; 👤 רמ"ש: ${mgr}</div>
+      <div class="print-meta">${date} · ${S.shiftStart}–${S.shiftEnd} · רמ"ש: ${mgr}</div>
     </div>
     <table class="print-table">
       <thead><tr>
@@ -134,7 +134,7 @@ function exportPDF() {
       rows += `
         <div class="gc-row" style="background:${bg};border-right:5px solid ${accent}">
           <div class="gc-time">${ev.time}</div>
-          <div class="gc-act"><span class="gc-ico">${typeIcon(ev.type)}</span>
+          <div class="gc-act"><span class="gc-dot" style="background:${accent}"></span>
             <span class="gc-lbl" style="color:${accent}">${lbl}</span></div>
         </div>`;
     });
@@ -148,7 +148,7 @@ function exportPDF() {
           <div class="gc-sub">${posLbls} · ${patrolCnt} סיורים</div>
         </div>
       </div>
-      <div class="gc-meta">📋 ${sn} &nbsp;·&nbsp; 📅 ${date} &nbsp;·&nbsp; 👤 ${mgr}</div>
+      <div class="gc-meta">${sn} · ${S.shiftStart}–${S.shiftEnd} · ${date} · רמ"ש: ${mgr}</div>
       <div class="gc-body">${rows}</div>
       <div class="print-footer">לוח הסיורים האישי שלך · עזר לרמ״ש</div>
     </div>`;

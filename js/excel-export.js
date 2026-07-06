@@ -53,7 +53,13 @@ async function exportExcel() {
 
   const ws = wb.addWorksheet('שבצ"ק', {
     views: [{ rightToLeft: true, state: 'frozen', ySplit: 4 }],
-    properties: { defaultRowHeight: 22 },
+    properties: { defaultRowHeight: 22, tabColor: { argb: 'FF4C5FD5' } },
+    pageSetup: {
+      orientation: 'portrait', paperSize: 9,
+      fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      printTitlesRow: '4:4',
+      margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 },
+    },
   });
 
   const posLbls = S.positions.map(p => p.lbl);
@@ -76,7 +82,7 @@ async function exportExcel() {
   /* ══ שורה 2 — מטא ══ */
   ws.mergeCells(`A2:${L}2`);
   const meta = ws.getCell('A2');
-  meta.value = `📅 תאריך: ${date}        👤 רמ"ש: ${mgr}        🕐 ${S.shiftStart}–${S.shiftEnd}`;
+  meta.value = `תאריך: ${date}        רמ"ש: ${mgr}        ${S.shiftStart}–${S.shiftEnd}`;
   meta.font = { name: 'Arial', size: 11, color: { argb: XL.inkSoft } };
   meta.alignment = { horizontal: 'right', vertical: 'middle', indent: 1 };
   meta.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: XL.accentSf } };
@@ -149,7 +155,7 @@ async function exportExcel() {
     /* חילוף */
     const ho = ws.getRow(r);
     ho.getCell(1).value = part.start;
-    ho.getCell(2).value = '🔄 חילוף משמרת';
+    ho.getCell(2).value = 'חילוף משמרת';
     S.positions.forEach((pos, i) => { ho.getCell(3 + i).value = part.assigns[pos.id] || '—'; });
     ho.getCell(lastCol).value = '';
     ho.height = 24;
@@ -164,7 +170,7 @@ async function exportExcel() {
     if (part.brk) {
       const br = ws.getRow(r);
       br.getCell(1).value = part.brk;
-      br.getCell(2).value = '☕ הפסקה';
+      br.getCell(2).value = 'הפסקה';
       S.positions.forEach((pos, i) => { br.getCell(3 + i).value = ''; });
       br.height = 22;
       styleRow(br, 'break');
@@ -178,9 +184,8 @@ async function exportExcel() {
 
     mine.forEach(pt => {
       const pr = ws.getRow(r);
-      const ico = pt.type === 'רכוב' ? '🚗' : pt.type === 'קבוע' ? '📍' : '🚶';
       pr.getCell(1).value = pt.time;
-      pr.getCell(2).value = `${ico} סיור ${pt.type}`;
+      pr.getCell(2).value = `סיור ${pt.type}`;
       S.positions.forEach((pos, i) => { pr.getCell(3 + i).value = ''; });
       pr.getCell(lastCol).value = pt.note || '';
       pr.height = 22;
@@ -188,6 +193,18 @@ async function exportExcel() {
       r++;
     });
   });
+
+  /* ══ שורת סיכום ══ */
+  ws.mergeCells(`A${r}:${L}${r}`);
+  const sumRow = ws.getRow(r);
+  const sumCell = sumRow.getCell(1);
+  sumCell.value = `סה"כ: ${S.parts.length} חלקים · ${S.patrols.length} סיורים · ${S.positions.length} עמדות`;
+  sumCell.font = { name: 'Arial', size: 10, bold: true, color: { argb: XL.muted } };
+  sumCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: XL.band } };
+  sumCell.alignment = { horizontal: 'right', vertical: 'middle', indent: 1 };
+  sumRow.height = 22;
+  for (let ci = 1; ci <= lastCol; ci++) sumRow.getCell(ci).border = { top: thin(XL.line) };
+  r++;
 
   /* ══ רוחב עמודות (מותאם לקריאות) ══ */
   ws.getColumn(1).width = 11;             // שעה

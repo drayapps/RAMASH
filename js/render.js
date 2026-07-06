@@ -12,7 +12,7 @@ function renderPositions() {
         <div class="pos-badge">${i+1}</div>
         <input type="text" value="${p.lbl}" placeholder="שם עמדה"
           onchange="S.positions.find(x=>x.id===${p.id}).lbl=this.value;renderPositions();renderTable()">
-        ${isPatroller ? '<span class="pos-tag">🛡️ מסייר</span>' : ''}
+        ${isPatroller ? '<span class="pos-tag">מסייר</span>' : ''}
         <button class="btn-del" onclick="delPos(${p.id})">✕</button>
       </div>`;
     }).join('');
@@ -85,7 +85,7 @@ function renderTable() {
       <div class="tl-card-main">
         <div class="tl-card-top">
           <span class="tl-time">${part.start}</span>
-          <span class="tl-tag tl-tag-handoff">🔄 חילוף משמרת</span>
+          <span class="tl-tag tl-tag-handoff">חילוף משמרת</span>
         </div>
         <div class="tl-chips">${chips}</div>
       </div>
@@ -118,7 +118,7 @@ function renderTable() {
       <div class="tl-card-main tl-card-row">
         <input type="time" class="tl-time-edit tl-break-time" value="${part.brk||''}"
           placeholder="--:--" onchange="S.parts[${pi}].brk=this.value;renderTable()">
-        <span class="tl-tag tl-tag-break">⏸ הפסקה</span>
+        <span class="tl-tag tl-tag-break">הפסקה</span>
       </div>
     </article>`;
 

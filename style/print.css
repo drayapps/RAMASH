@@ -60,6 +60,13 @@
 
   .pr-time { font-family: 'IBM Plex Mono', monospace; font-weight: 700; text-align: right !important; font-size: 9.5pt; white-space: nowrap; }
   .pr-pos  { font-weight: 500; }
+  .pr-dot {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    margin-left: 5px; vertical-align: middle;
+  }
+  .pr-dot-handoff { background: #3A4BB8 !important; }
+  .pr-dot-break   { background: #C2820A !important; }
+  .pr-dot-patrol  { background: #3F8E6E !important; }
   .pr-type-handoff { text-align: right !important; color: #3A4BB8 !important; font-weight: 600; }
   .pr-type-break   { text-align: right !important; color: #C2820A !important; font-weight: 600; }
   .pr-type-patrol  { text-align: right !important; color: #3F8E6E !important; }
@@ -110,7 +117,7 @@
     font-size: 14pt; color: #1C2433 !important; min-width: 52px; white-space: nowrap;
   }
   .gc-act { display: flex !important; align-items: center; gap: 7px; flex: 1; }
-  .gc-ico { font-size: 11pt; }
+  .gc-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .gc-lbl { font-size: 11pt; font-weight: 600; }
 
   .gc-empty {

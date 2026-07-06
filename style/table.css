@@ -158,9 +158,11 @@
 .tl-del {
   width: 30px; height: 30px; flex-shrink: 0;
   border: none; background: transparent; color: var(--ghost);
-  font-size: .85rem; cursor: pointer; border-radius: 7px; transition: all .15s;
+  font-size: .85rem; cursor: pointer; border-radius: 7px;
+  transition: color 150ms ease, background-color 150ms ease, transform var(--press) var(--ease-out);
 }
 .tl-del:hover { color: var(--danger); background: var(--danger-sf); }
+.tl-del:active { transform: scale(0.94); }
 
 /* ── כרטיס הפסקה ── */
 .tl-break-time {
@@ -175,6 +177,8 @@
   background: transparent; border: 1px dashed var(--line);
   color: var(--ink-2); font: inherit; font-size: .8rem; font-weight: 600;
   padding: 7px 16px; border-radius: 8px; cursor: pointer;
-  transition: all .15s;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease,
+              transform var(--press) var(--ease-out);
 }
 .tl-add:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-sf); }
+.tl-add:active { transform: scale(0.97); }

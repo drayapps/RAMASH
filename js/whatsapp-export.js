@@ -65,7 +65,6 @@ function buildCardHTML(name, rec, meta) {
   const patrols = rec.events.filter(e => e.type === 'patrol');
   const initials = name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('');
 
-  const typeIcon = t => t === 'handoff' ? '🔼' : t === 'break' ? '☕' : '🚶';
   const rowAccent = t => t === 'handoff' ? '#4C5FD5' : t === 'break' ? '#C2820A' : '#3F8E6E';
   const rowBg     = t => t === 'handoff' ? '#F4F6FF' : t === 'break' ? '#FCF8EF' : '#FFFFFF';
 
@@ -81,7 +80,7 @@ function buildCardHTML(name, rec, meta) {
       <div class="wc-row" style="background:${rowBg(ev.type)};border-right:5px solid ${rowAccent(ev.type)}">
         <div class="wc-time">${ev.time}</div>
         <div class="wc-act">
-          <span class="wc-ico">${typeIcon(ev.type)}</span>
+          <span class="wc-dot" style="background:${rowAccent(ev.type)}"></span>
           <span class="wc-lbl" style="color:${rowAccent(ev.type)}">${lbl}</span>
         </div>
       </div>`;
@@ -97,9 +96,10 @@ function buildCardHTML(name, rec, meta) {
         </div>
       </div>
       <div class="wa-meta">
-        <span>📋 ${sn}</span>
-        <span>📅 ${date}</span>
-        <span>👤 רמ"ש: ${mgr}</span>
+        <span class="wa-chip">${sn}</span>
+        <span class="wa-chip">${S.shiftStart}–${S.shiftEnd}</span>
+        <span class="wa-chip">${date}</span>
+        <span class="wa-chip">רמ"ש: ${mgr}</span>
       </div>
       <div class="wa-body">${rows}</div>
       <div class="wa-foot">לוח הסיורים האישי שלך · הופק ע״י עזר לרמ״ש</div>
@@ -129,9 +129,13 @@ const WA_CARD_CSS = `
   .wa-name { font-size: 30px; font-weight: 700; color: #fff; line-height: 1.15; }
   .wa-pos  { font-size: 17px; color: rgba(255,255,255,.85); margin-top: 3px; font-family:'IBM Plex Mono',monospace; }
   .wa-meta {
-    display: flex; flex-wrap: wrap; gap: 8px 22px;
+    display: flex; flex-wrap: wrap; gap: 8px;
     padding: 16px 30px; background: #fff; border-bottom: 1px solid #E8ECF2;
-    font-size: 16px; color: #525C70;
+  }
+  .wa-chip {
+    font-size: 15px; font-weight: 600; color: #525C70;
+    background: #F1F4F8; border-radius: 999px; padding: 6px 14px;
+    font-family: 'IBM Plex Mono',monospace;
   }
   .wa-body { padding: 14px 22px 6px; }
   .wc-section {
@@ -149,7 +153,7 @@ const WA_CARD_CSS = `
     font-size: 25px; color: #1C2433; min-width: 78px;
   }
   .wc-act { display: flex; align-items: center; gap: 10px; flex: 1; }
-  .wc-ico { font-size: 20px; }
+  .wc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .wc-lbl { font-size: 19px; font-weight: 600; }
   .wa-foot {
     text-align: center; font-size: 14px; color: #B4BCC9;

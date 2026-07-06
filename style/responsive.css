@@ -21,7 +21,7 @@
   .card { padding: 16px 16px; }
 
   .setup-grid { grid-template-columns: 1fr; gap: 16px; }
-  .shift-btns, .split-btns { flex-wrap: wrap; }
+  .shift-btns, .split-btns { flex-wrap: wrap; width: 100%; }
   .stype-btn, .split-btn { flex: 1; text-align: center; justify-content: center; padding: 11px 8px; }
   .hours-row input[type="time"] { min-width: 90px; }
   .shift-name-inp { min-width: 0; }
